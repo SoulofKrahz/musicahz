@@ -144,6 +144,16 @@ async function run(browser, label, viewport, mobile) {
   ok(await p.locator('#buy .shop').count() === 9, 'añadir a mano como deseado, con Bandcamp activado');
   await p.keyboard.press('Escape');
 
+  // Ajustes → Colección → Géneros: lista de discos sin género y abrir su ficha desde ahí
+  await p.click(mobile ? '#st2' : '#st'); await p.click('[data-tab=co]');
+  const sinG = await p.locator('.gsl [data-open]').count();
+  ok(sinG >= 1, `lista los discos sin género (${sinG})`);
+  await p.locator('.gsl [data-open]').first().click(); await p.waitForSelector('#gsel');
+  await p.selectOption('#gsel', 'Rock'); if (await p.locator('#askok').count()) await p.click('#askok');
+  await p.click('.sheet [data-close]');
+  ok(await p.locator('.gsl [data-open]').count() === sinG - 1 && await p.evaluate(() => document.querySelector('#md.show') !== null), 'al ponerle género desaparece de la lista y Ajustes sigue abierto');
+  await p.keyboard.press('Escape');
+
   // Unir artistas (Ajustes → Colección) y separar con deshacer
   await p.click(mobile ? '#st2' : '#st'); await p.click('[data-tab=co]'); await p.click('#mrg');
   await p.waitForSelector('.mlist'); await p.locator('.mlist input').nth(0).check(); await p.locator('.mlist input').nth(1).check();

@@ -202,6 +202,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 .sh-b{padding:16px 20px 22px;overflow-y:auto}
 .dt{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;margin-bottom:16px}
 .dt h4{font:600 24px/1.15 Newsreader,serif;margin-bottom:4px}
+.gsl .row{gap:10px}.gsl .cv{width:40px;height:40px;border-radius:7px;font-size:13px}.gsl .row:not(:first-child){border-top:1px solid var(--bd)}.gsl .tag{flex:none}
 .tgd{border:1px solid var(--bd);border-radius:11px;background:var(--bg)}.tgd summary{display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;list-style:none;font-size:14.5px}.tgd summary::-webkit-details-marker{display:none}.tgd summary>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tgd[open] summary svg{transform:rotate(180deg)}.tgp{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}.tgc{flex-wrap:wrap;overflow:visible}.tga{display:flex;gap:8px}.tga input{flex:1;padding:9px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);font-size:16px}
 .ag{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13px}.mlist{max-height:46dvh;overflow-y:auto}.mrow{cursor:pointer}.mrow input{width:20px;height:20px;accent-color:var(--em2);flex:none}
 .meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:13.5px;margin-top:8px}.meta dt{color:var(--mu)}.meta dd{overflow-wrap:anywhere}
@@ -288,7 +289,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 
 <script>
 {
-const VER = '2026-12-03-6';
+const VER = '2026-12-03-7';
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -555,6 +556,7 @@ function openDisc(id) {
       const same = discos.filter(x => x !== d && !x.genero && norm(artOf(x)) === norm(artOf(d)));
       if (v && same.length && await ask({ title: '¿Lo mismo para sus otros discos?', text: `Hay ${plural(same.length, 'disco', 'discos')} más de ${artOf(d)} sin género. ¿Les pongo también «${v}»?`, ok: 'Sí, a todos', cancel: 'Solo este' })) { same.forEach(x => { x.genero = v; }); save(); toast(`«${v}» en ${plural(same.length + 1, 'disco', 'discos')}`); }
       if (st.view !== 'anadir') render();
+      if ($('#md').classList.contains('show') && tab === 'co') tabCo();
     };
     // Etiquetas: botones para marcar/desmarcar y campo para crear nuevas
     const tg = t => { t = t.trim().toLowerCase(); if (!t) return; const T = new Set(d.tags || []); T.has(t) ? T.delete(t) : T.add(t); d.tags = [...T]; save(); b.querySelector('#tgs').innerHTML = tagSum(d); b.querySelector('#tgc').innerHTML = tagChips(d); if (st.view !== 'anadir') render(); };
@@ -891,7 +893,11 @@ function tabCo() {
   const tags = countBy(discos, d => d.tags || []);
   $('#mc').innerHTML = set('Al añadir un disco', '', `<p class="muted" style="margin:0 0 8px">Formato si MusicBrainz no lo indica</p>${segP('defFormat', FORMATS.slice(0, 4).map(f => [f, f]))}<div class="gc" style="margin-top:12px">${swP('askEd', 'Preguntar la edición', 'Para elegir CD, vinilo, sello y año exactos. Apagado: se añade sin edición y la eliges después.')}${swP('autoTags', 'Etiquetas automáticas', 'Pone como etiquetas los géneros que MusicBrainz tiene del disco.')}</div>`)
     + set('Vista de la colección', '', `${segP('layout', [['grid', 'Portadas'], ['list', 'Lista']])}<div class="gc" style="margin-top:12px">${swP('group', 'Agrupar por artista', 'Al ordenar por artista, un apartado por cada uno.')}</div>`)
-    + (() => { const n = discos.filter(d => !d.genero && (d.rg || d.artistId)).length; return set('Géneros', `${discos.filter(d => !d.genero).length ? `${plural(discos.filter(d => !d.genero).length, 'disco', 'discos')} sin género.` : 'Todos tus discos tienen género.'} Se buscan en MusicBrainz: primero en el disco y, si no lo tiene, en el artista. Lo que no se encuentre, ponlo desde la ficha del disco.`, n ? `<button class="btn o w" id="gfill">${ico('r')}Buscar géneros que faltan (${n})</button>` : ''); })()
+    + (() => {
+        const S = discos.filter(d => !d.genero).sort((a, b) => norm(artOf(a)).localeCompare(norm(artOf(b))) || norm(a.title).localeCompare(norm(b.title))), n = S.filter(d => d.rg || d.artistId).length, MAX = 40;
+        const list = S.length ? `<div class="gc gsl">${S.slice(0, MAX).map(d => `<button class="row" data-open="${esc(d.id)}">${cv(d)}<div class="m"><b>${esc(d.title)}</b><small>${esc(d.artist)}${d.estado === 'deseo' ? ' · deseado' : ''}</small></div><span class="tag">Poner género</span></button>`).join('')}</div>${S.length > MAX ? `<p class="muted" style="margin:8px 2px 0">Y ${S.length - MAX} más.</p>` : ''}` : '';
+        return set('Géneros', `${S.length ? `<b>${plural(S.length, 'disco sin género', 'discos sin género')}</b>. Toca uno para ponérselo.` : 'Todos tus discos tienen género.'} Se buscan en MusicBrainz: primero en el disco y, si no lo tiene, en el artista.`, list + (n ? `<button class="btn o w" id="gfill" style="margin-top:12px">${ico('r')}Buscar automáticamente (${n})</button>` : ''));
+      })()
     + (() => { const G = {}; discos.forEach(d => { const k = grupos[norm(d.artist)]; if (k) (G[k] = G[k] || new Set()).add(d.artist); }); const E = Object.entries(G).sort((a, b) => norm(a[0]).localeCompare(norm(b[0])));
         return set('Artistas unidos', 'Para los que MusicBrainz separa pero son el mismo grupo (cambios de nombre, alias). Salen juntos en la colección y en las estadísticas.', `${E.length ? `<div class="gc" style="margin-bottom:12px">${E.map(([k, v]) => `<div class="row"><div><b>${esc(k)}</b><small>Une ${esc([...v].join(', '))}</small></div><button class="btn sm g" data-gsep="${esc(k)}">Separar</button></div>`).join('')}</div>` : ''}<button class="btn o w" id="mrg">${ico('user')}Unir artistas</button>`); })()
     + set('Etiquetas', tags.length ? `${plural(tags.length, 'etiqueta', 'etiquetas')} en uso. Renómbralas o quítalas de todos los discos a la vez.` : 'Aún no hay etiquetas.', tags.length ? `<div class="gc">${tags.map(([t, n]) => `<div class="row"><div><b>#${esc(t)}</b><small>${plural(n, 'disco', 'discos')}</small></div><button class="btn sm g" data-tren="${esc(t)}">Renombrar</button><button class="btn sm d" data-tdel="${esc(t)}" aria-label="Quitar ${esc(t)}">${ico('t')}</button></div>`).join('')}</div>` : '');
@@ -930,7 +936,8 @@ function tabAv() {
   })();
 }
 const CHANGES = [
-  [VER, ['Género con desplegable (lista en español) y opción de ponerlo de una vez a todos los discos del mismo artista', 'Etiquetas en un desplegable: tocas para marcar o quitar, y puedes crear nuevas', 'Género automático más completo: si el disco no lo tiene en MusicBrainz, se toma del artista', 'Ajustes → Colección: buscar de golpe los géneros que faltan']],
+  [VER, ['Ajustes → Colección → Géneros enseña qué discos no tienen género; tocando uno se abre su ficha para ponérselo']],
+  ['2026-12-03-6', ['Género con desplegable (lista en español) y opción de ponerlo de una vez a todos los discos del mismo artista', 'Etiquetas en un desplegable: tocas para marcar o quitar, y puedes crear nuevas', 'Género automático más completo: si el disco no lo tiene en MusicBrainz, se toma del artista', 'Ajustes → Colección: buscar de golpe los géneros que faltan']],
   ['2026-12-03-5', ['Unir artistas: para grupos que MusicBrainz separa (por ejemplo Doble V y Violadores del Verso). Salen juntos en la colección y las estadísticas; desde la ficha del disco o en Ajustes → Colección', 'Escáner: lee mejor códigos sobre cartón o fondos oscuros (pasadas con más contraste y con la imagen invertida), también en «Foto del código»']],
   ['2026-12-03-4', ['Deseados más ordenado: cada disco es una fila que se despliega con las tiendas agrupadas en «Nuevo» y «Segunda mano», y los botones «Ya lo tengo» y «Ver ficha»', 'En la ficha de un deseado, las tiendas también van en un desplegable']],
   ['2026-12-03-3', ['Búsqueda libre mientras escribes: palabras sueltas del título y del artista, sin tildes y con erratas; si no hay nada con todas, salen las más parecidas', 'Filtra dentro de los resultados por texto o por tipo (álbum, EP, single, recopilatorio…) y «Ver más resultados»', 'Por artista también busca mientras escribes, y puedes volver a la lista de artistas', 'Más tiendas para buscar tus deseados: FNAC, El Corte Inglés, Casa del Libro, MediaMarkt, Vinted y Milanuncios (se eligen en Ajustes → Tiendas; las de segunda mano con borde discontinuo)', 'Escáner más fiable: más resolución, recuadro guía con zoom digital, zoom de la cámara y linterna si el móvil los tiene, toque para enfocar y comprobación del código']],
