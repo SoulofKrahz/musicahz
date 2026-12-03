@@ -133,7 +133,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 .tag{display:inline-flex;padding:3px 9px;border-radius:99px;background:var(--tint);color:var(--em);font-size:12px;font-weight:600}
 .fld{display:flex;flex-direction:column;gap:5px}.fld>span{font-size:12px;font-weight:600;color:var(--mu)}
 .fld input,.fld select,.fld textarea,.sbox input,.tsel{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);font-size:16px}
-.fld textarea{resize:vertical;min-height:72px}
+.fld textarea{resize:vertical;min-height:72px}.fld input[type=file]{padding:9px;font-size:14px}
 .fld input:focus,.fld select:focus,.fld textarea:focus,.sbox input:focus{outline:2px solid var(--em2);outline-offset:0;border-color:transparent}
 .fld small{font-size:11.5px;color:var(--mu)}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form .full{grid-column:1/-1}
@@ -178,7 +178,10 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 .wp{padding:2px 14px 14px 78px;display:flex;flex-direction:column;gap:12px}
 .slist{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
 .sl{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--bd);color:var(--tx);text-decoration:none;min-height:52px}.sl:first-child{border-top:0}.sl:active{background:var(--tint)}
-.sn{font-weight:600;font-size:14.5px}.sd{grid-column:1;font-size:12.5px;color:var(--mu)}.sl svg{grid-row:1/3;grid-column:2;width:16px;height:16px;color:var(--mu)}.pr{color:var(--ok);font-weight:700}
+.sn{font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;gap:6px}.sn svg{width:15px;height:15px;color:var(--em)}.sl.off{opacity:.55}
+.slr{display:flex;align-items:center;border-top:1px solid var(--bd)}.slr:first-child{border-top:0}.slr .sl{flex:1;border-top:0}.slr .ib{margin-right:6px}
+.slist>.sl+.slr,.slist>.slr+.sl,.slist>.slm+.sl,.slist>.slr+.slm{border-top:1px solid var(--bd)}.slm{padding:10px 14px;font-size:12.5px;color:var(--mu)}
+.sla{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--bd)}.sla .sn{color:var(--em)}.slist>.sla:first-child{border-top:0}.sd{grid-column:1;font-size:12.5px;color:var(--mu)}.sl svg{grid-row:1/3;grid-column:2;width:16px;height:16px;color:var(--mu)}.pr{color:var(--ok);font-weight:700}
 .wg h4,.bp .wg h4{font:600 12px Inter,sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px}
 .wa .btn{flex:0 1 auto}
 .shops{display:flex;gap:6px;flex-wrap:wrap}
@@ -292,7 +295,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 
 <script>
 {
-const VER = '2026-12-03-8';
+const VER = '2026-12-03-9';
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -393,18 +396,51 @@ function mb(path, params = {}, stale) {
   const p = chain.then(run, run); chain = p.catch(() => {}); return p;
 }
 const coverUrl = (d, n = 250) => d.rel ? `https://coverartarchive.org/release/${d.rel}/front-${n}` : d.rg ? `https://coverartarchive.org/release-group/${d.rg}/front-${n}` : '';
+// Carátula propia: recorte cuadrado del centro, 600 px, JPEG (unos 50-80 KB). Se guarda en el disco (y en la copia).
+async function makeCover(f) {
+  const bmp = await createImageBitmap(f), side = Math.min(bmp.width, bmp.height), n = Math.min(600, side), c = document.createElement('canvas');
+  c.width = c.height = n; c.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, n, n);
+  return c.toDataURL('image/jpeg', .82);
+}
 const initials = s => esc(String(s || '?').replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?');
-const cv = (o, big, extra = '') => { const u = coverUrl(o, big ? 500 : 250); return `<div class="cv" style="--h:${hue(o.title + o.artist)}">${extra}<span>${initials(o.title)}</span>${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`; };
+const cv = (o, big, extra = '') => { const u = o.cover || coverUrl(o, big ? 500 : 250); return `<div class="cv" style="--h:${hue(o.title + o.artist)}">${extra}<span>${initials(o.title)}</span>${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`; };
 
 /* ---------- Tiendas ---------- */
 const FW = { Vinilo: 'vinilo', CD: 'cd', Casete: 'cassette' };
 const shopUrl = (d, k, f) => { const txt = [d.artist, d.title, P.shopFmt && FW[d.format]].filter(Boolean).join(' '); return f(encodeURIComponent(k === 'discogs' && d.barcode ? d.barcode : txt)); };
 function shopGroups(d) {
-  const g = [['n', 'Nuevo'], ['u', 'Segunda mano']].map(([kind, l]) => {
+  const off = `<div class="wg"><h4>Oficial del artista</h4><div class="slist" data-off="${esc(d.id)}">${offRows(d, null)}</div></div>`;
+  return off + [['n', 'Nuevo'], ['u', 'Segunda mano']].map(([kind, l]) => {
     const on = SHOPS.filter(x => P.shops[x[0]] && x[4] === kind); if (!on.length) return '';
     return `<div class="wg"><h4>${l}</h4><div class="slist">${on.map(([k, n, desc, f]) => `<a class="sl" href="${esc(shopUrl(d, k, f))}" target="_blank" rel="noopener" ${k === 'discogs' ? `data-dg="${esc(d.id)}"` : ''}><span class="sn">${esc(n)}</span><span class="sd">${k === 'discogs' && P.dgPrice ? 'Buscando precio…' : esc(desc)}</span>${ico('ext')}</a>`).join('')}</div></div>`;
   }).join('');
-  return g || `<p class="muted">Activa alguna tienda en Ajustes → Tiendas.</p>`;
+}
+// Webs oficiales: las que MusicBrainz tiene del artista (web oficial, Bandcamp, tienda) y de la edición (dónde
+// comprarla), más las que añadas tú para ese artista (se guardan para todos sus discos).
+let webs = {};
+const saveW = () => DB.set('webs', webs);
+const OFF = { 'official homepage': 'Web oficial', bandcamp: 'Bandcamp del artista', 'purchase for mail-order': 'Tienda oficial', 'purchase for download': 'Compra digital oficial', merchandising: 'Tienda oficial' };
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+const AWC = ls.get('mz_awc', {});
+function offRows(d, mbLinks) {
+  const mine = webs[norm(artOf(d))] || [], seen = new Set();
+  const row = (u, n, x) => { if (seen.has(u)) return ''; seen.add(u); return `<div class="slr"><a class="sl" href="${esc(u)}" target="_blank" rel="noopener"><span class="sn">${esc(n)}</span><span class="sd">${esc(host(u))}</span>${ico('ext')}</a>${x ? `<button class="ib nb" data-wdel="${esc(u)}" data-wd="${esc(d.id)}" aria-label="Quitar">${ico('x')}</button>` : ''}</div>`; };
+  const rows = mine.map(u => row(u, 'Tu enlace', true)).join('') + (mbLinks || []).map(([u, n]) => row(u, n)).join('');
+  return rows + (mbLinks == null && (d.artistId || d.rel) ? `<p class="slm">Buscando webs oficiales…</p>` : !rows ? `<p class="slm">MusicBrainz no tiene webs oficiales de ${esc(artOf(d))}.</p>` : '') + `<button class="sl sla" data-wadd="${esc(d.id)}"><span class="sn">${ico('plus')}Añadir web de compra</span><span class="sd">Para ${esc(artOf(d))}, si la conoces</span></button>`;
+}
+async function loadOfficial(d, root) {
+  const el = root.querySelector(`[data-off="${CSS.escape(d.id)}"]`); if (!el || el.dataset.done) return; el.dataset.done = 1;
+  const links = [], pick = (x, only) => (x.relations || []).forEach(y => { const u = y.url?.resource, n = OFF[y.type]; if (u && n && (!only || only.includes(y.type))) links.push([u, n]); });
+  try {
+    if (d.rel) pick(await mb('release/' + d.rel, { inc: 'url-rels' }), ['purchase for mail-order']);
+    if (d.artistId) {
+      let c = AWC[d.artistId];
+      if (!c || c.t < Date.now() - 14 * 864e5) { const x = await mb('artist/' + d.artistId, { inc: 'url-rels' }); c = { t: Date.now(), l: (x.relations || []).filter(y => OFF[y.type] && y.url?.resource && !y.ended).map(y => [y.url.resource, OFF[y.type]]) }; AWC[d.artistId] = c; ls.set('mz_awc', AWC); }
+      links.push(...c.l);
+    }
+  } catch (e) { log('Webs oficiales: ' + e.message); }
+  links.sort((a, b) => ['Tienda oficial', 'Bandcamp del artista', 'Web oficial', 'Compra digital oficial'].indexOf(a[1]) - ['Tienda oficial', 'Bandcamp del artista', 'Web oficial', 'Compra digital oficial'].indexOf(b[1]));
+  el.innerHTML = offRows(d, links);
 }
 // Precio en Discogs (la única tienda con API pública): MusicBrainz da el enlace a Discogs del disco; con edición concreta
 // se pide el precio más bajo en euros; sin edición, cuántas copias hay a la venta de todas sus ediciones. Sin envío.
@@ -433,9 +469,9 @@ async function loadPrice(d, root) {
   if (!d.rg && !d.rel) { sd.textContent = 'Sin datos de MusicBrainz para el precio'; return; }
   try {
     const p = await dgPrice(d);
-    if (p.none) { sd.textContent = 'Este disco no está enlazado con Discogs'; return; }
+    if (p.none) { sd.textContent = 'Este disco no está enlazado con Discogs (enlace a su buscador)'; return; }
     a.href = p.url;
-    if (!p.n) { sd.textContent = 'Ahora mismo nadie lo vende'; return; }
+    if (!p.n) { sd.textContent = 'Ahora mismo nadie lo vende'; a.classList.add('off'); return; }
     sd.innerHTML = p.price != null ? `<b class="pr">Desde ${esc(eur(p.price))}</b> · ${plural(p.n, 'a la venta', 'a la venta')} · sin envío` : `<b class="pr">${plural(p.n, 'copia', 'copias')} a la venta</b>${p.all ? ' entre todas sus ediciones' : ''} · ver precios`;
   } catch (e) { log('Precio Discogs: ' + e.message); sd.textContent = navigator.onLine ? 'No se pudo consultar el precio' : 'Sin conexión'; }
 }
@@ -535,7 +571,7 @@ function vWish() {
   <p class="muted" style="margin-top:12px">Los enlaces abren la búsqueda del disco en cada tienda. Cuáles salen se elige en Ajustes → Tiendas.</p>`
   : `<div class="card empty"><h3>Tu lista está vacía</h3><p>Al buscar un disco, pulsa la ★ para guardarlo aquí. Tendrás enlaces para buscarlo en tiendas de nuevo y de segunda mano.</p><a class="btn" href="#anadir">Buscar discos</a></div>`}`;
   // Solo uno abierto a la vez
-  $('#app').querySelectorAll('.wl details').forEach(x => x.addEventListener('toggle', () => { if (!x.open) return; $('#app').querySelectorAll('.wl details[open]').forEach(y => { if (y !== x) y.open = false; }); const d = byId(x.dataset.w); if (d) loadPrice(d, x); }));
+  $('#app').querySelectorAll('.wl details').forEach(x => x.addEventListener('toggle', () => { if (!x.open) return; $('#app').querySelectorAll('.wl details[open]').forEach(y => { if (y !== x) y.open = false; }); const d = byId(x.dataset.w); if (d) { loadPrice(d, x); loadOfficial(d, x); } }));
 }
 
 /* ---------- Ficha de un disco ---------- */
@@ -576,10 +612,11 @@ function openDisc(id) {
     <label class="fld full"><span>Notas</span><textarea data-f="notas" placeholder="Dónde lo compraste, a quién se lo prestaste…">${esc(d.notas || '')}</textarea></label>
    </div>
    <div class="sec"><h2>Canciones</h2><div id="trk">${d.rg || d.rel ? `<button class="btn g sm" id="ldtrk">Cargar canciones</button>` : `<p class="muted">Disco añadido a mano, sin datos de MusicBrainz.</p>`}</div></div>
-   <div class="brow" style="margin-top:18px">${d.rg ? `<button class="btn g" id="edi">${ico('disc')}Cambiar edición</button>` : ''}${mbLink ? `<a class="btn g" href="${mbLink}" target="_blank" rel="noopener">${ico('ext')}MusicBrainz</a>` : ''}<button class="btn d" id="del">${ico('t')}Eliminar</button></div>`,
+   <div class="brow" style="margin-top:18px"><label class="btn g">${ico('cam')}${d.cover ? 'Cambiar carátula' : 'Poner carátula'}<input type="file" accept="image/*" id="cvf" hidden></label>${d.cover ? `<button class="btn g" id="cvx">Quitar mi carátula</button>` : ''}</div>
+   <div class="brow" style="margin-top:8px">${d.rg ? `<button class="btn g" id="edi">${ico('disc')}Cambiar edición</button>` : ''}${mbLink ? `<a class="btn g" href="${mbLink}" target="_blank" rel="noopener">${ico('ext')}MusicBrainz</a>` : ''}<button class="btn d" id="del">${ico('t')}Eliminar</button></div>`,
   b => {
     const up = () => { save(); if (st.view !== 'anadir') render(); };
-    b.querySelector('#buy').addEventListener('toggle', e => { if (e.target.open) loadPrice(d, e.target); });
+    b.querySelector('#buy').addEventListener('toggle', e => { if (e.target.open) { loadPrice(d, e.target); loadOfficial(d, e.target); } });
     b.querySelectorAll('[data-set-est]').forEach(x => x.onclick = () => { d.estado = x.dataset.setEst; if (d.estado === 'tengo') d.added = today(); b.querySelectorAll('[data-set-est]').forEach(y => y.classList.toggle('on', y === x)); b.querySelector('#buy').hidden = d.estado !== 'deseo'; b.querySelector('#own').hidden = d.estado !== 'tengo'; up(); toast(d.estado === 'tengo' ? 'Pasa a tu colección' : 'Pasa a deseados'); });
     b.querySelectorAll('[data-mk]').forEach(x => x.onclick = () => { const k = x.dataset.mk; d[k] = !d[k]; x.classList.toggle('on', d[k]); x.setAttribute('aria-pressed', d[k]); up(); });
     b.querySelectorAll('[data-rate]').forEach(x => x.onclick = () => { const n = +x.dataset.rate; d.rating = d.rating === n ? 0 : n; b.querySelectorAll('[data-rate]').forEach(y => y.classList.toggle('on', d.rating >= +y.dataset.rate)); up(); });
@@ -598,10 +635,12 @@ function openDisc(id) {
     b.querySelector('#tgc').onclick = e => { const x = e.target.closest('[data-tg]'); if (x) tg(x.dataset.tg); };
     const add = () => { const i = b.querySelector('#tgn'), v = i.value.trim().toLowerCase(); if (!v) return; if (!(d.tags || []).includes(v)) tg(v); i.value = ''; i.focus(); };
     b.querySelector('#tgb').onclick = add; b.querySelector('#tgn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
-    b.querySelectorAll('[data-f]').forEach(x => x.onchange = () => { const k = x.dataset.f; let v = x.value.trim(); if (k === 'tags') v = [...new Set(v.split(',').map(s => s.trim().toLowerCase()).filter(Boolean))]; if (k === 'copias') v = Math.max(1, parseInt(v) || 1); if (k === 'precio') v = v === '' ? null : Math.max(0, +v); if (k === 'year') v = v.replace(/\D/g, '').slice(0, 4); if (k === 'genero') v = cap(v); d[k] = v; up(); if (k === 'format') { b.querySelector('#buy .bp').innerHTML = shopGroups(d); if (b.querySelector('#buy').open) loadPrice(d, b.querySelector('#buy')); } toast('Guardado'); });
+    b.querySelectorAll('[data-f]').forEach(x => x.onchange = () => { const k = x.dataset.f; let v = x.value.trim(); if (k === 'tags') v = [...new Set(v.split(',').map(s => s.trim().toLowerCase()).filter(Boolean))]; if (k === 'copias') v = Math.max(1, parseInt(v) || 1); if (k === 'precio') v = v === '' ? null : Math.max(0, +v); if (k === 'year') v = v.replace(/\D/g, '').slice(0, 4); if (k === 'genero') v = cap(v); d[k] = v; up(); if (k === 'format') { b.querySelector('#buy .bp').innerHTML = shopGroups(d); if (b.querySelector('#buy').open) { loadPrice(d, b.querySelector('#buy')); loadOfficial(d, b.querySelector('#buy')); } } toast('Guardado'); });
     b.querySelector('[data-artist]').onclick = () => { closeSheet(); st.q = artOf(d); location.hash = d.estado === 'deseo' ? '#deseados' : '#coleccion'; render(); };
     b.querySelector('#ldtrk') && (b.querySelector('#ldtrk').onclick = () => loadTracks(d));
     b.querySelector('#edi') && (b.querySelector('#edi').onclick = () => pickEdition({ rg: d.rg, title: d.title, artist: d.artist }, d.id));
+    b.querySelector('#cvf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { d.cover = await makeCover(f); await save(); openDisc(d.id); if (st.view !== 'anadir') render(); toast('Carátula guardada'); } catch (er) { log('Carátula: ' + er.message); toast('No se pudo usar esa imagen'); } };
+    b.querySelector('#cvx') && (b.querySelector('#cvx').onclick = async () => { const old = d.cover; delete d.cover; await save(); openDisc(d.id); if (st.view !== 'anadir') render(); undo('Carátula quitada', async () => { d.cover = old; await save(); openDisc(d.id); render(); }); });
     b.querySelector('#del').onclick = () => { const i = discos.indexOf(d); discos.splice(i, 1); save(); closeSheet(); render(); undo(`«${d.title}» eliminado`, () => { discos.splice(i, 0, d); save(); render(); }); };
   });
 }
@@ -756,7 +795,7 @@ async function autoGenre(d) {
   return ch;
 }
 async function addDisc(r, estado) {
-  const d = { id: uid(), rg: r.rg || '', rel: r.rel || '', title: r.title, artist: r.artist, artistId: r.artistId || '', year: r.year || '', type: r.type || '', sec: r.sec || [], relDate: r.relDate || '', country: r.country || '', barcode: r.barcode || '', label: r.label || '', catno: r.catno || '', format: r.format || P.defFormat, genero: r.genero || '', estado, fav: false, escuchado: false, firmado: false, rating: 0, cond: '', tags: [], ubicacion: '', notas: '', copias: 1, precio: null, added: today() };
+  const d = { id: uid(), rg: r.rg || '', rel: r.rel || '', title: r.title, artist: r.artist, artistId: r.artistId || '', year: r.year || '', type: r.type || '', sec: r.sec || [], relDate: r.relDate || '', country: r.country || '', barcode: r.barcode || '', label: r.label || '', catno: r.catno || '', format: r.format || P.defFormat, genero: r.genero || '', ...(r.cover ? { cover: r.cover } : {}), estado, fav: false, escuchado: false, firmado: false, rating: 0, cond: '', tags: [], ubicacion: '', notas: '', copias: 1, precio: null, added: today() };
   discos.push(d); await save(); toast(estado === 'deseo' ? `«${d.title}» en deseados` : `«${d.title}» añadido`); outRender();
   if (discos.length === 1 && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   if (d.rg || d.artistId) autoGenre(d).then(ch => { if (ch) { save(); if (st.view !== 'anadir') render(); } });
@@ -778,9 +817,10 @@ async function pickEdition(r, existingId) {
   });
 }
 function manualAdd() {
-  openSheet('Añadir a mano', `<form id="mf" class="form"><label class="fld full"><span>Título</span><input id="mt" required></label><label class="fld full"><span>Artista</span><input id="ma" required></label><label class="fld"><span>Año</span><input id="my" inputmode="numeric" maxlength="4"></label><label class="fld"><span>Formato</span><select id="mfm">${FORMATS.map(f => `<option ${f === P.defFormat ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label class="fld full"><span>Género</span><input id="mg" placeholder="Opcional"></label><div class="seg full" id="mes"><button type="button" class="on" data-v="tengo">Lo tengo</button><button type="button" data-v="deseo">Lo quiero</button></div><button class="btn full">Añadir</button></form>`, b => {
+  openSheet('Añadir a mano', `<form id="mf" class="form"><label class="fld full"><span>Título</span><input id="mt" required></label><label class="fld full"><span>Artista</span><input id="ma" required></label><label class="fld"><span>Año</span><input id="my" inputmode="numeric" maxlength="4"></label><label class="fld"><span>Formato</span><select id="mfm">${FORMATS.map(f => `<option ${f === P.defFormat ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label class="fld full"><span>Género</span><input id="mg" placeholder="Opcional"></label><label class="fld full"><span>Carátula (opcional)</span><input id="mcv" type="file" accept="image/*"><small>Una foto de la portada o una imagen de la galería.</small></label><div class="seg full" id="mes"><button type="button" class="on" data-v="tengo">Lo tengo</button><button type="button" data-v="deseo">Lo quiero</button></div><button class="btn full">Añadir</button></form>`, b => {
     b.querySelector('#mes').onclick = e => { const x = e.target.closest('[data-v]'); if (x) b.querySelectorAll('#mes button').forEach(y => y.classList.toggle('on', y === x)); };
-    b.querySelector('#mf').onsubmit = async e => { e.preventDefault(); const t = b.querySelector('#mt').value.trim(), a = b.querySelector('#ma').value.trim(); if (!t || !a) return; const d = await addDisc({ title: t, artist: a, year: b.querySelector('#my').value.replace(/\D/g, '').slice(0, 4), format: b.querySelector('#mfm').value, genero: cap(b.querySelector('#mg').value.trim()) }, b.querySelector('#mes .on').dataset.v); openDisc(d.id); };
+    b.querySelector('#mf').onsubmit = async e => { e.preventDefault(); const t = b.querySelector('#mt').value.trim(), a = b.querySelector('#ma').value.trim(); if (!t || !a) return; const f = b.querySelector('#mcv').files[0]; let cover = ''; if (f) { try { cover = await makeCover(f); } catch (er) { toast('No se pudo usar esa imagen'); } }
+      const d = await addDisc({ title: t, artist: a, year: b.querySelector('#my').value.replace(/\D/g, '').slice(0, 4), format: b.querySelector('#mfm').value, genero: cap(b.querySelector('#mg').value.trim()), cover }, b.querySelector('#mes .on').dataset.v); openDisc(d.id); };
   });
 }
 // Escáner: cámara en alta resolución con enfoque continuo, zoom y linterna si el móvil los ofrece, y lectura alterna
@@ -870,7 +910,7 @@ function vStats() {
 
 /* ---------- Copias de seguridad ---------- */
 const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); };
-const backupTxt = () => JSON.stringify({ app: 'musicahz', v: 1, ver: VER, fecha: today(), ajustes: P, grupos, discos }, null, 1);
+const backupTxt = () => JSON.stringify({ app: 'musicahz', v: 1, ver: VER, fecha: today(), ajustes: P, grupos, webs, discos }, null, 1);
 const bkName = () => `musicahz-${today()}.json`;
 const markBk = () => ls.set('mz_lb', Date.now());
 function backup() { dl(bkName(), backupTxt(), 'application/json'); markBk(); toast('Copia guardada en Descargas'); }
@@ -878,13 +918,14 @@ const canShare = () => { try { return !!navigator.canShare && navigator.canShare
 async function shareBk() { try { await navigator.share({ files: [new File([backupTxt()], bkName(), { type: 'application/json' })], title: 'Copia de Musicahz' }); markBk(); toast('Copia enviada'); return true; } catch (e) { if (e.name !== 'AbortError') toast('No se pudo compartir'); return false; } }
 function toCsv() { const cols = ['artist', 'title', 'year', 'genero', 'format', 'estado', 'label', 'catno', 'barcode', 'country', 'rating', 'fav', 'escuchado', 'firmado', 'cond', 'tags', 'ubicacion', 'copias', 'precio', 'notas', 'added', 'rg', 'rel']; const c = v => { v = String(Array.isArray(v) ? v.join(', ') : v ?? ''); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\ufeff' + cols.join(',') + '\n' + discos.map(d => cols.map(k => c(d[k])).join(',')).join('\n'); }
 async function importFile(f) {
-  let clean, jg = {};
-  try { const j = JSON.parse(await f.text()), L = Array.isArray(j) ? j : j.discos; if (j && j.grupos && typeof j.grupos === 'object') jg = j.grupos; if (!Array.isArray(L)) throw 0; clean = L.filter(d => d && d.title && d.artist).map(d => ({ ...d, id: String(d.id || uid()), title: String(d.title), artist: String(d.artist), estado: d.estado === 'deseo' ? 'deseo' : 'tengo', tags: Array.isArray(d.tags) ? d.tags.map(String) : [] })); }
+  let clean, jg = {}, jw = {};
+  try { const j = JSON.parse(await f.text()), L = Array.isArray(j) ? j : j.discos; if (j && j.grupos && typeof j.grupos === 'object') jg = j.grupos; if (j && j.webs && typeof j.webs === 'object') jw = j.webs; if (!Array.isArray(L)) throw 0; clean = L.filter(d => d && d.title && d.artist).map(d => ({ ...d, id: String(d.id || uid()), title: String(d.title), artist: String(d.artist), estado: d.estado === 'deseo' ? 'deseo' : 'tengo', tags: Array.isArray(d.tags) ? d.tags.map(String) : [] })); }
   catch (e) { return toast('Ese archivo no es una copia válida'); }
   const ids = new Set(discos.map(d => d.id)), nuevos = clean.filter(d => !ids.has(d.id));
   const r = await ask({ title: 'Restaurar copia', text: `La copia trae ${plural(clean.length, 'disco', 'discos')} (${nuevos.length} que no tienes aquí). Ahora tienes ${discos.length}.\n\n«Combinar» añade los que faltan sin tocar los tuyos.`, ok: 'Combinar', cancel: 'Cancelar' });
   if (!r) return;
   for (const k in jg) if (!grupos[k] && typeof jg[k] === 'string') grupos[k] = jg[k]; await saveG();
+  for (const k in jw) if (Array.isArray(jw[k])) webs[k] = [...new Set([...(webs[k] || []), ...jw[k].filter(u => /^https?:\/\//.test(u))])]; await saveW();
   discos = discos.concat(nuevos); await save(); render(); toast(`${plural(nuevos.length, 'disco nuevo', 'discos nuevos')}`); if ($('#md').classList.contains('show')) tabDatos();
 }
 
@@ -946,7 +987,7 @@ function tabTi() {
 }
 function tabDatos() {
   const lb = ls.get('mz_lb', 0);
-  $('#mc').innerHTML = set('Copia de seguridad', `Incluye todos tus discos, marcas, notas, artistas unidos y ajustes (${plural(discos.length, 'disco', 'discos')}). <b>${lb ? 'Última copia: ' + ago(lb) : 'Aún no has hecho ninguna.'}</b> Tus datos solo viven en este navegador: sin copia, si se borra el navegador se pierden.`,
+  $('#mc').innerHTML = set('Copia de seguridad', `Incluye todos tus discos, marcas, notas, artistas unidos, webs de compra y ajustes (${plural(discos.length, 'disco', 'discos')}). <b>${lb ? 'Última copia: ' + ago(lb) : 'Aún no has hecho ninguna.'}</b> Tus datos solo viven en este navegador: sin copia, si se borra el navegador se pierden.`,
       `<div class="lrs">${canShare() ? lr('bs', 'share', 'Enviar copia (WhatsApp, correo, Drive…)', 'Lo más seguro: queda fuera del móvil') : ''}${lr('bx', 'dl', 'Descargar copia', 'Archivo .json en Descargas')}<label class="lr">${ico('ul')}<div><b>Restaurar copia</b><small>Combina el archivo con tus discos actuales. Sirve también para pasar la colección entre móvil y PC.</small></div><input type="file" id="bi" accept=".json,application/json" hidden></label></div>`)
     + set('Recordatorio', '', `<div class="gc">${swP('bkRemind', 'Recordarme hacer copia', 'Aviso en Colección si pasan 30 días sin copia')}</div>`)
     + set('Exportar', 'Para abrir en otras aplicaciones.', `<div class="lrs">${lr('csv', 'doc', 'Colección en CSV', 'Para Excel o Google Sheets')}</div>`)
@@ -972,7 +1013,8 @@ function tabAv() {
   })();
 }
 const CHANGES = [
-  [VER, ['Tiendas en lista, una por fila, en vez de globos', 'Precio de Discogs en su fila: el más bajo a la venta (sin envío) y cuántas copias hay; tocando, sus ofertas ordenadas por precio', 'Quitada Casa del Libro (no vende música)', 'La lista de discos sin género solo cuenta los que tienes, no los deseados']],
+  [VER, ['Carátula propia: desde la ficha de cualquier disco o al añadirlo a mano, con foto o desde la galería', 'Webs oficiales del artista arriba de las tiendas: web oficial, Bandcamp y tienda oficial según MusicBrainz, y la tienda de esa edición si la tiene', 'Puedes añadir tú la web de compra de un artista; vale para todos sus discos y entra en la copia', 'Discogs sale atenuado cuando nadie vende el disco']],
+  ['2026-12-03-8', ['Tiendas en lista, una por fila, en vez de globos', 'Precio de Discogs en su fila: el más bajo a la venta (sin envío) y cuántas copias hay; tocando, sus ofertas ordenadas por precio', 'Quitada Casa del Libro (no vende música)', 'La lista de discos sin género solo cuenta los que tienes, no los deseados']],
   ['2026-12-03-7', ['Ajustes → Colección → Géneros enseña qué discos no tienen género; tocando uno se abre su ficha para ponérselo']],
   ['2026-12-03-6', ['Género con desplegable (lista en español) y opción de ponerlo de una vez a todos los discos del mismo artista', 'Etiquetas en un desplegable: tocas para marcar o quitar, y puedes crear nuevas', 'Género automático más completo: si el disco no lo tiene en MusicBrainz, se toma del artista', 'Ajustes → Colección: buscar de golpe los géneros que faltan']],
   ['2026-12-03-5', ['Unir artistas: para grupos que MusicBrainz separa (por ejemplo Doble V y Violadores del Verso). Salen juntos en la colección y las estadísticas; desde la ficha del disco o en Ajustes → Colección', 'Escáner: lee mejor códigos sobre cartón o fondos oscuros (pasadas con más contraste y con la imagen invertida), también en «Foto del código»']],
@@ -1036,6 +1078,16 @@ document.addEventListener('click', async e => {
   if (t.id === 'man') return manualAdd();
   if (D.merge !== undefined) return mergeSheet(D.merge);
   if (t.id === 'mrg') return mergeSheet();
+  if (D.wadd) {
+    const d = byId(D.wadd); if (!d) return;
+    let u = await ask({ title: `Web de compra de ${artOf(d)}`, text: 'Pega la dirección de su tienda o web oficial. Se guardará para todos sus discos.', ok: 'Guardar', input: 1, value: 'https://' });
+    if (!u || u === 'https://') return; if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    try { u = new URL(u).href; } catch (e) { return toast('Esa dirección no es válida'); }
+    const k = norm(artOf(d)); webs[k] = [...new Set([...(webs[k] || []), u])]; await saveW();
+    document.querySelectorAll(`[data-off="${CSS.escape(d.id)}"]`).forEach(el => { el.innerHTML = offRows(d, (AWC[d.artistId]?.l) || []); });
+    return toast('Web guardada');
+  }
+  if (D.wdel) { const d = byId(D.wd); if (!d) return; const k = norm(artOf(d)), u = D.wdel; webs[k] = (webs[k] || []).filter(x => x !== u); if (!webs[k].length) delete webs[k]; await saveW(); document.querySelectorAll(`[data-off="${CSS.escape(d.id)}"]`).forEach(el => { el.innerHTML = offRows(d, (AWC[d.artistId]?.l) || []); }); undo('Web quitada', async () => { webs[k] = [...(webs[k] || []), u]; await saveW(); document.querySelectorAll(`[data-off="${CSS.escape(d.id)}"]`).forEach(el => { el.innerHTML = offRows(d, (AWC[d.artistId]?.l) || []); }); }); return; }
   if (t.id === 'gfill') {
     const L = have().filter(d => !d.genero && (d.rg || d.artistId)); let i = 0, ok2 = 0; t.disabled = true;
     for (const d of L) { i++; if ($('#gfill')) $('#gfill').textContent = `Buscando ${i} de ${L.length}…`; if (await autoGenre(d)) ok2++; }
@@ -1053,7 +1105,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'wipe') {
     if (!(await ask({ title: '¿Borrar toda la colección?', text: `Se borrarán los ${discos.length} discos de este navegador. No se puede deshacer.\n\nSi quieres conservarlos, haz antes una copia.`, ok: 'Continuar', danger: true }))) return;
     if (!(await ask({ title: '¿Seguro del todo?', text: 'Es la última pregunta. Después no hay forma de recuperarlos.', ok: 'Borrar definitivamente', cancel: 'No, volver', danger: true }))) return toast('No se ha borrado nada');
-    discos = []; grupos = {}; await save(); await saveG(); tabDatos(); toast('Colección borrada'); return;
+    discos = []; grupos = {}; webs = {}; await save(); await saveG(); await saveW(); tabDatos(); toast('Colección borrada'); return;
   }
   if (D.tren) { const n = await ask({ title: 'Renombrar etiqueta', ok: 'Guardar', input: 1, value: D.tren }); if (!n) return; const nn = n.toLowerCase(); discos.forEach(d => { if ((d.tags || []).includes(D.tren)) d.tags = [...new Set(d.tags.map(x => x === D.tren ? nn : x))]; }); await save(); tabCo(); return toast('Etiqueta renombrada'); }
   if (D.tdel) { if (!(await ask({ title: `¿Quitar #${D.tdel}?`, text: 'Se quita de todos los discos. Los discos no se borran.', ok: 'Quitar', danger: true }))) return; discos.forEach(d => { d.tags = (d.tags || []).filter(x => x !== D.tdel); }); if (st.tag === D.tdel) st.tag = ''; await save(); tabCo(); return toast('Etiqueta quitada'); }
@@ -1084,7 +1136,7 @@ addEventListener('error', e => log('Error: ' + (e.message || e)));
 addEventListener('unhandledrejection', e => log('Error: ' + (e.reason?.message || e.reason)));
 
 (async () => {
-  await DB.open(); discos = (await DB.get('discos')) || []; grupos = (await DB.get('grupos')) || {};
+  await DB.open(); discos = (await DB.get('discos')) || []; grupos = (await DB.get('grupos')) || {}; webs = (await DB.get('webs')) || {};
   if (!DB.db) log('IndexedDB no disponible: se usa almacenamiento de reserva');
   look(); route();
 })();

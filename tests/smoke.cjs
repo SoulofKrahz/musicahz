@@ -16,6 +16,7 @@ const MBR = [
   ['release?release-group', { releases: [{ id: REL, title: 'El círculo', date: '2016-02-12', country: 'ES', barcode: '8435008881234', media: [{ format: '12" Vinyl' }], 'label-info': [{ label: { name: 'Boa' }, 'catalog-number': 'BOA-1' }] }] }],
   ['release?query', { releases: [{ id: REL, title: 'El círculo', date: '2016-02-12', country: 'ES', barcode: '8435008881234', media: [{ format: 'CD' }], 'release-group': { id: RG, 'primary-type': 'Album', 'first-release-date': '2016' }, 'artist-credit': AC }] }],
   ['release/', { media: [{ format: 'CD', position: 1, tracks: [{ number: '1', title: 'Intro', length: 95000 }, { number: '2', title: 'Esto no para', length: 240000 }] }] }],
+  ['artist/', { relations: [{ type: 'official homepage', url: { resource: 'https://kaseo.example/' } }, { type: 'social network', url: { resource: 'https://x.example/kaseo' } }] }],
   ['artist?', { artists: [{ id: 'a1', name: 'Kase.O', country: 'ES', type: 'Person' }] }],
 ];
 const fails = [];
@@ -108,8 +109,11 @@ async function run(browser, label, viewport, mobile) {
   await p.click('.wl summary'); await p.waitForSelector('.wl details[open] .sl');
   await p.waitForFunction(() => /a la venta/.test(document.querySelector('[data-dg] .sd')?.textContent || ''), null, { timeout: 8000 });
   ok((await p.locator('[data-dg] .sd').innerText()).includes('5 copias a la venta') && (await p.getAttribute('[data-dg]', 'href')).includes('master_id=777'), 'precio de Discogs: copias a la venta y enlace a sus ofertas');
-  const hrefs = await p.locator('.wl details[open] .sl').evaluateAll(a => a.map(x => x.href));
-  ok(await p.locator('.wl details[open] .wg h4').count() === 2, 'deseados: tiendas desplegables en Nuevo y Segunda mano');
+  const hrefs = await p.locator('.wl details[open] .wg:nth-child(n+2) a.sl').evaluateAll(a => a.map(x => x.href));
+  ok(await p.locator('.wl details[open] .wg h4').count() === 3, 'deseados: Oficial, Nuevo y Segunda mano');
+  await p.waitForSelector('[data-off] a.sl'); ok((await p.locator('[data-off]').innerText()).includes('Web oficial') && !(await p.locator('[data-off]').innerText()).includes('x.example'), 'web oficial del artista desde MusicBrainz (sin redes sociales)');
+  await p.click('[data-wadd]'); await p.fill('#aski', 'tienda.example/kaseo'); await p.click('#askok');
+  await p.waitForSelector('[data-off] [data-wdel]'); ok((await p.getAttribute('[data-off] .slr a.sl', 'href')) === 'https://tienda.example/kaseo', 'añadir tu propia web de compra del artista');
   ok(hrefs.length === 7 && hrefs.some(h => h.includes('todocoleccion.net') && h.includes('Mazas')) && hrefs.some(h => h.includes('fnac.es')) && !hrefs.some(h => h.includes('casadellibro')), `enlaces de compra en deseados (${hrefs.length})`);
   await shot('4');
   await p.click('[data-got]'); await p.waitForSelector('.sheet');
@@ -142,9 +146,12 @@ async function run(browser, label, viewport, mobile) {
   ok(!(await p.locator('#md.show').count()), 'Escape cierra Ajustes');
   await p.goto(BASE + '#deseados');
   // Ya no hay deseados (pasó a la colección): añadir uno a mano para ver Bandcamp
-  await p.goto(BASE + '#anadir'); await p.click('#man'); await p.fill('#mt', 'Disco raro'); await p.fill('#ma', 'Grupo local'); await p.click('#mes [data-v=deseo]'); await p.click('#mf .btn.full');
-  await p.click('#buy summary'); await p.waitForSelector('#buy[open] .sl');
-  ok(await p.locator('#buy .sl').count() === 8, 'añadir a mano como deseado, con Bandcamp activado');
+  await p.goto(BASE + '#anadir'); await p.click('#man'); await p.fill('#mt', 'Disco raro'); await p.fill('#ma', 'Grupo local'); await p.click('#mes [data-v=deseo]');
+  await p.setInputFiles('#mcv', path.join(SITE, 'icon-512.png')); await p.click('#mf .btn.full');
+  await p.waitForSelector('.dt .cv img'); ok((await p.getAttribute('.dt .cv img', 'src')).startsWith('data:image/jpeg'), 'carátula propia al añadir a mano');
+  await p.setInputFiles('#cvf', path.join(SITE, 'apple-touch-icon.png')); await p.waitForSelector('#cvx'); ok(true, 'cambiar carátula desde la ficha');
+  await p.click('#buy summary'); await p.waitForSelector('#buy[open] a.sl');
+  ok(await p.locator('#buy .wg:nth-child(n+2) a.sl').count() === 8, 'añadir a mano como deseado, con Bandcamp activado');
   await p.keyboard.press('Escape');
 
   // Ajustes → Colección → Géneros: lista de discos sin género y abrir su ficha desde ahí
