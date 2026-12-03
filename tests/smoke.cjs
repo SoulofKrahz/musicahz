@@ -103,8 +103,10 @@ async function run(browser, label, viewport, mobile) {
   await p.click('[data-flag=fav]');
 
   // Deseados con tiendas
-  await p.goto(BASE + '#deseados'); await p.waitForSelector('.shop');
-  const hrefs = await p.locator('.wr .shop').evaluateAll(a => a.map(x => x.href));
+  await p.goto(BASE + '#deseados'); await p.waitForSelector('.wl summary');
+  await p.click('.wl summary'); await p.waitForSelector('.wl details[open] .shop');
+  const hrefs = await p.locator('.wl details[open] .shop').evaluateAll(a => a.map(x => x.href));
+  ok(await p.locator('.wl details[open] .wg h4').count() === 2, 'deseados: tiendas desplegables en Nuevo y Segunda mano');
   ok(hrefs.length === 8 && hrefs.some(h => h.includes('todocoleccion.net') && h.includes('Mazas')) && hrefs.some(h => h.includes('fnac.es')), `enlaces de compra en deseados (${hrefs.length})`);
   await shot('4');
   await p.click('[data-got]'); await p.waitForSelector('.sheet');
@@ -138,7 +140,7 @@ async function run(browser, label, viewport, mobile) {
   await p.goto(BASE + '#deseados');
   // Ya no hay deseados (pasó a la colección): añadir uno a mano para ver Bandcamp
   await p.goto(BASE + '#anadir'); await p.click('#man'); await p.fill('#mt', 'Disco raro'); await p.fill('#ma', 'Grupo local'); await p.click('#mes [data-v=deseo]'); await p.click('#mf .btn.full');
-  await p.waitForSelector('#buy:not([hidden]) .shop');
+  await p.click('#buy summary'); await p.waitForSelector('#buy[open] .shop');
   ok(await p.locator('#buy .shop').count() === 9, 'añadir a mano como deseado, con Bandcamp activado');
   await p.keyboard.press('Escape');
 

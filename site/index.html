@@ -78,6 +78,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
 <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6.3"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
 <symbol id="i-ul" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
@@ -169,10 +170,17 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 .row .m{flex:1;min-width:0}.row .m b{display:block;font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .m small{display:block;color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .r{flex:none;display:flex;gap:6px;align-items:center}
-.wr{flex-wrap:wrap}.wr .shops{flex-basis:100%;padding-left:64px}
+.wl details{border-top:1px solid var(--bd)}.wl details:first-child{border-top:0}
+.wl summary{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}.wl summary::-webkit-details-marker{display:none}
+.wl summary .cv{width:52px;height:52px;border-radius:8px;font-size:16px}.wl summary .m{flex:1;min-width:0}.wl summary .m b{display:block;font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wl summary .m small{display:block;color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb{display:inline-flex;align-items:center;gap:5px;flex:none;padding:7px 10px;border-radius:10px;background:var(--tint);color:var(--em);font-size:13px;font-weight:600}.wb svg{width:16px;height:16px}.wb svg:last-child{transition:transform .2s}
+.wl details[open]{background:color-mix(in srgb,var(--tint) 45%,var(--card))}.wl details[open] .wb svg:last-child{transform:rotate(180deg)}
+.wp{padding:2px 14px 14px 78px;display:flex;flex-direction:column;gap:12px}
+.wg h4,.bp .wg h4{font:600 12px Inter,sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px}
+.wa .btn{flex:0 1 auto}
 .shops{display:flex;gap:6px;flex-wrap:wrap}
-.shop{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12.5px;font-weight:600;text-decoration:none;min-height:34px}
-.shop svg{width:13px;height:13px;color:var(--mu)}.shop.su{border-style:dashed}
+.shop{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12.5px;font-weight:600;text-decoration:none;min-height:34px}
+.shop svg{width:12px;height:12px;color:var(--mu)}
 .own{font-size:12px;font-weight:600;color:var(--ok);display:inline-flex;align-items:center;gap:3px}.own svg{width:14px;height:14px}
 .grp{font:600 20px Newsreader,serif;margin:22px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}.grp small{font:500 13px Inter,sans-serif;color:var(--mu)}
 .grp:first-child{margin-top:0}
@@ -199,7 +207,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 .mk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--bd);border-radius:14px;font-size:12.5px;font-weight:600;color:var(--mu);min-height:62px}
 .mk svg{width:20px;height:20px}.mk.on{background:var(--tint);color:var(--em);border-color:transparent}
 .stars{display:flex;gap:2px}.stars button{width:40px;height:40px;display:grid;place-items:center;color:var(--bd)}.stars button.on{color:var(--gold)}.stars svg{width:24px;height:24px}.stars button.on svg{fill:currentColor}
-.buy{background:var(--tint);border-radius:14px;padding:12px 14px;margin-bottom:14px}.buy b{display:flex;gap:6px;align-items:center;color:var(--em);font-size:14px;margin-bottom:8px}.buy .shop{background:var(--card)}
+.buy{background:var(--tint);border-radius:14px;margin-bottom:14px}.buy summary{display:flex;gap:8px;align-items:center;color:var(--em);font-weight:600;font-size:14px;padding:12px 14px;cursor:pointer;list-style:none}.buy summary::-webkit-details-marker{display:none}.buy summary svg:last-child{margin-left:auto;transition:transform .2s}.buy[open] summary svg:last-child{transform:rotate(180deg)}.bp{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
 .trk{list-style:none;padding:0;font-size:14px}.trk li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--bd)}.trk li span:first-child{color:var(--mu);width:2.2em;flex:none;text-align:right}.trk li span:nth-child(2){flex:1}.trk li span:last-child{color:var(--mu);font-variant-numeric:tabular-nums}
 .scan{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;margin:12px 0 8px;cursor:crosshair}.scan video{width:100%;height:100%;object-fit:cover;display:block}
 .sfr{position:absolute;left:12%;right:12%;top:28%;bottom:28%;border:2px solid #fff;border-radius:12px;box-shadow:0 0 0 999px #0000006b}.sfr::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:#f43f5e;box-shadow:0 0 10px #f43f5e;animation:scl 1.6s ease-in-out infinite alternate}
@@ -266,7 +274,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px 12px}
  .form{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:480px){.dt{grid-template-columns:110px minmax(0,1fr);gap:12px}.dt h4{font-size:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wr .shops{padding-left:0}}
+@media(max-width:480px){.wp{padding-left:14px}.wb span{display:none}.dt{grid-template-columns:110px minmax(0,1fr);gap:12px}.dt h4{font-size:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <nav class="bb" id="bb" aria-label="Secciones"></nav>
 <div class="modal" id="md"></div>
@@ -278,7 +286,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 
 <script>
 {
-const VER = '2026-12-03-3';
+const VER = '2026-12-03-4';
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -378,10 +386,14 @@ const cv = (o, big, extra = '') => { const u = coverUrl(o, big ? 500 : 250); ret
 
 /* ---------- Tiendas ---------- */
 const FW = { Vinilo: 'vinilo', CD: 'cd', Casete: 'cassette' };
-function shopLinks(d) {
-  const on = SHOPS.filter(s => P.shops[s[0]]);
-  if (!on.length) return `<span class="muted">Activa alguna tienda en Ajustes → Tiendas.</span>`;
-  return on.map(([k, n, , f, kind]) => { const txt = [d.artist, d.title, P.shopFmt && FW[d.format]].filter(Boolean).join(' '); const qq = encodeURIComponent(k === 'discogs' && d.barcode ? d.barcode : txt); return `<a class="shop ${kind === 'u' ? 'su' : ''}" href="${esc(f(qq))}" target="_blank" rel="noopener" title="${kind === 'u' ? 'Segunda mano' : 'Nuevo'}">${ico('ext')}${esc(n)}</a>`; }).join('');
+function shopLinks(d, kind) {
+  const on = SHOPS.filter(s => P.shops[s[0]] && (!kind || s[4] === kind));
+  return on.map(([k, n, , f]) => { const txt = [d.artist, d.title, P.shopFmt && FW[d.format]].filter(Boolean).join(' '); const qq = encodeURIComponent(k === 'discogs' && d.barcode ? d.barcode : txt); return `<a class="shop" href="${esc(f(qq))}" target="_blank" rel="noopener">${esc(n)}${ico('ext')}</a>`; }).join('');
+}
+// Tiendas en dos grupos (nuevo y segunda mano); sin tiendas activas, un aviso
+function shopGroups(d) {
+  const g = [['n', 'Nuevo'], ['u', 'Segunda mano']].map(([k, l]) => { const h = shopLinks(d, k); return h ? `<div class="wg"><h4>${l}</h4><div class="shops">${h}</div></div>` : ''; }).join('');
+  return g || `<p class="muted">Activa alguna tienda en Ajustes → Tiendas.</p>`;
 }
 
 /* ---------- Navegación, capas y Atrás del móvil ---------- */
@@ -473,10 +485,13 @@ function vCol() {
 /* ---------- Deseados ---------- */
 function vWish() {
   const W = wish().sort((a, b) => (b.added || '').localeCompare(a.added || ''));
-  $('#app').innerHTML = `<div class="vh"><div><h1>Deseados</h1><p>${W.length ? `${plural(W.length, 'disco', 'discos')} que quieres conseguir. Los enlaces buscan el disco en cada tienda.` : 'Los discos que quieres conseguir.'}</p></div><a class="btn o" href="#anadir">${ico('plus')}Añadir</a></div>
-  ${W.length ? `<div class="list">${W.map(d => `<div class="row wr"><button class="rb" data-open="${esc(d.id)}">${cv(d)}<div class="m"><b>${esc(d.title)}</b><small>${esc([d.artist, d.year, d.format].filter(Boolean).join(' · '))}</small></div></button><div class="r"><button class="btn sm o" data-got="${esc(d.id)}">${ico('check')}Ya lo tengo</button></div><div class="shops">${shopLinks(d)}</div></div>`).join('')}</div>
-  <p class="muted" style="margin-top:12px">Las tiendas que salen se eligen en Ajustes → Tiendas.</p>`
+  $('#app').innerHTML = `<div class="vh"><div><h1>Deseados</h1><p>${W.length ? `${plural(W.length, 'disco', 'discos')} que quieres conseguir. Toca uno para ver dónde buscarlo.` : 'Los discos que quieres conseguir.'}</p></div><a class="btn o" href="#anadir">${ico('plus')}Añadir</a></div>
+  ${W.length ? `<div class="list wl">${W.map(d => `<details data-w="${esc(d.id)}"><summary>${cv(d)}<div class="m"><b>${esc(d.title)}</b><small>${esc([d.artist, d.year, d.format].filter(Boolean).join(' · '))}</small></div><span class="wb">${ico('cart')}<span>Comprar</span>${ico('down')}</span></summary>
+    <div class="wp">${shopGroups(d)}<div class="brow wa"><button class="btn sm" data-got="${esc(d.id)}">${ico('check')}Ya lo tengo</button><button class="btn sm g" data-open="${esc(d.id)}">Ver ficha</button></div></div></details>`).join('')}</div>
+  <p class="muted" style="margin-top:12px">Los enlaces abren la búsqueda del disco en cada tienda. Cuáles salen se elige en Ajustes → Tiendas.</p>`
   : `<div class="card empty"><h3>Tu lista está vacía</h3><p>Al buscar un disco, pulsa la ★ para guardarlo aquí. Tendrás enlaces para buscarlo en tiendas de nuevo y de segunda mano.</p><a class="btn" href="#anadir">Buscar discos</a></div>`}`;
+  // Solo uno abierto a la vez
+  $('#app').querySelectorAll('.wl details').forEach(x => x.addEventListener('toggle', () => { if (x.open) $('#app').querySelectorAll('.wl details[open]').forEach(y => { if (y !== x) y.open = false; }); }));
 }
 
 /* ---------- Ficha de un disco ---------- */
@@ -496,7 +511,7 @@ function openDisc(id) {
    <div class="dt">${cv(d, true)}<div><h4>${esc(d.title)}</h4><button class="lnk" data-artist="${esc(d.artist)}">${esc(d.artist)}</button>${d.year ? ` <span class="muted">· ${esc(d.year)}</span>` : ''}
     <dl class="meta">${meta.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>
    <div class="seg" style="margin-bottom:12px" role="group" aria-label="Estado">${[['tengo', 'Lo tengo'], ['deseo', 'Lo quiero']].map(([k, l]) => `<button data-set-est="${k}" class="${d.estado === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-   <div class="buy" id="buy" ${d.estado === 'deseo' ? '' : 'hidden'}><b>${ico('cart')}Buscar dónde comprarlo</b><div class="shops">${shopLinks(d)}</div></div>
+   <details class="buy" id="buy" ${d.estado === 'deseo' ? '' : 'hidden'}><summary>${ico('cart')}Buscar dónde comprarlo${ico('down')}</summary><div class="bp">${shopGroups(d)}</div></details>
    <div id="own" ${d.estado === 'tengo' ? '' : 'hidden'}>
     <div class="marks">${[['fav', 'Favorito', 'heart'], ['escuchado', 'Escuchado', 'ear'], ['firmado', 'Firmado', 'pen']].map(([k, l, i]) => `<button class="mk ${d[k] ? 'on' : ''}" data-mk="${k}" aria-pressed="${!!d[k]}">${ico(i)}${l}</button>`).join('')}</div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px"><span class="muted">Valoración</span><div class="stars">${[1, 2, 3, 4, 5].map(n => `<button data-rate="${n}" class="${(d.rating || 0) >= n ? 'on' : ''}" aria-label="${n} de 5">${ico('star')}</button>`).join('')}</div></div>
@@ -519,7 +534,7 @@ function openDisc(id) {
     b.querySelectorAll('[data-set-est]').forEach(x => x.onclick = () => { d.estado = x.dataset.setEst; if (d.estado === 'tengo') d.added = today(); b.querySelectorAll('[data-set-est]').forEach(y => y.classList.toggle('on', y === x)); b.querySelector('#buy').hidden = d.estado !== 'deseo'; b.querySelector('#own').hidden = d.estado !== 'tengo'; up(); toast(d.estado === 'tengo' ? 'Pasa a tu colección' : 'Pasa a deseados'); });
     b.querySelectorAll('[data-mk]').forEach(x => x.onclick = () => { const k = x.dataset.mk; d[k] = !d[k]; x.classList.toggle('on', d[k]); x.setAttribute('aria-pressed', d[k]); up(); });
     b.querySelectorAll('[data-rate]').forEach(x => x.onclick = () => { const n = +x.dataset.rate; d.rating = d.rating === n ? 0 : n; b.querySelectorAll('[data-rate]').forEach(y => y.classList.toggle('on', d.rating >= +y.dataset.rate)); up(); });
-    b.querySelectorAll('[data-f]').forEach(x => x.onchange = () => { const k = x.dataset.f; let v = x.value.trim(); if (k === 'tags') v = [...new Set(v.split(',').map(s => s.trim().toLowerCase()).filter(Boolean))]; if (k === 'copias') v = Math.max(1, parseInt(v) || 1); if (k === 'precio') v = v === '' ? null : Math.max(0, +v); if (k === 'year') v = v.replace(/\D/g, '').slice(0, 4); if (k === 'genero') v = cap(v); d[k] = v; up(); if (k === 'format') b.querySelector('#buy .shops').innerHTML = shopLinks(d); toast('Guardado'); });
+    b.querySelectorAll('[data-f]').forEach(x => x.onchange = () => { const k = x.dataset.f; let v = x.value.trim(); if (k === 'tags') v = [...new Set(v.split(',').map(s => s.trim().toLowerCase()).filter(Boolean))]; if (k === 'copias') v = Math.max(1, parseInt(v) || 1); if (k === 'precio') v = v === '' ? null : Math.max(0, +v); if (k === 'year') v = v.replace(/\D/g, '').slice(0, 4); if (k === 'genero') v = cap(v); d[k] = v; up(); if (k === 'format') b.querySelector('#buy .bp').innerHTML = shopGroups(d); toast('Guardado'); });
     b.querySelector('[data-artist]').onclick = () => { closeSheet(); st.q = d.artist; location.hash = d.estado === 'deseo' ? '#deseados' : '#coleccion'; render(); };
     b.querySelector('#ldtrk') && (b.querySelector('#ldtrk').onclick = () => loadTracks(d));
     b.querySelector('#edi') && (b.querySelector('#edi').onclick = () => pickEdition({ rg: d.rg, title: d.title, artist: d.artist }, d.id));
@@ -836,7 +851,8 @@ function tabAv() {
   })();
 }
 const CHANGES = [
-  [VER, ['Búsqueda libre mientras escribes: palabras sueltas del título y del artista, sin tildes y con erratas; si no hay nada con todas, salen las más parecidas', 'Filtra dentro de los resultados por texto o por tipo (álbum, EP, single, recopilatorio…) y «Ver más resultados»', 'Por artista también busca mientras escribes, y puedes volver a la lista de artistas', 'Más tiendas para buscar tus deseados: FNAC, El Corte Inglés, Casa del Libro, MediaMarkt, Vinted y Milanuncios (se eligen en Ajustes → Tiendas; las de segunda mano con borde discontinuo)', 'Escáner más fiable: más resolución, recuadro guía con zoom digital, zoom de la cámara y linterna si el móvil los tiene, toque para enfocar y comprobación del código']],
+  [VER, ['Deseados más ordenado: cada disco es una fila que se despliega con las tiendas agrupadas en «Nuevo» y «Segunda mano», y los botones «Ya lo tengo» y «Ver ficha»', 'En la ficha de un deseado, las tiendas también van en un desplegable']],
+  ['2026-12-03-3', ['Búsqueda libre mientras escribes: palabras sueltas del título y del artista, sin tildes y con erratas; si no hay nada con todas, salen las más parecidas', 'Filtra dentro de los resultados por texto o por tipo (álbum, EP, single, recopilatorio…) y «Ver más resultados»', 'Por artista también busca mientras escribes, y puedes volver a la lista de artistas', 'Más tiendas para buscar tus deseados: FNAC, El Corte Inglés, Casa del Libro, MediaMarkt, Vinted y Milanuncios (se eligen en Ajustes → Tiendas; las de segunda mano con borde discontinuo)', 'Escáner más fiable: más resolución, recuadro guía con zoom digital, zoom de la cámara y linterna si el móvil los tiene, toque para enfocar y comprobación del código']],
   ['2026-12-03-2', ['Al instalar la app, su icono toma el color que tengas en ese momento (como Noticiahz)', 'Texto un poco más pequeño por defecto: el antiguo «Pequeño» es ahora «Normal»']],
   ['2026-12-03-1', ['Novedades a la vista en Ajustes → Avanzado, con lo nuevo de tu versión', 'Después de cada actualización se enseña qué ha cambiado']],
   ['2026-12-03-0', ['Ahora es Musicahz: sirve para cualquier música, no solo rap', 'Nueva sección Deseados con enlaces para buscar cada disco en Discogs, Todocoleccion, Wallapop, eBay, Amazon y Bandcamp (se eligen en Ajustes → Tiendas)', 'Género de cada disco: filtro en Colección y gráfico en Estadísticas', 'Ajustes con pestañas: apariencia y color, colección y etiquetas, tiendas, copias y avanzado', 'Se instala como app, abre sin conexión y avisa cuando hay versión nueva', 'Al eliminar un disco se puede deshacer']],
