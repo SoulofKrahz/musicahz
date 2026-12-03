@@ -8,9 +8,9 @@ const MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'a
 const VER = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8').match(/const VER = '([^']+)'/)[1];
 const RG = '11111111-1111-1111-1111-111111111111', RG2 = '33333333-3333-3333-3333-333333333333', REL = '22222222-2222-2222-2222-222222222222';
 const AC = [{ name: 'Kase.O', joinphrase: '', artist: { id: 'a1', name: 'Kase.O' } }];
-const rg = (id, t, y) => ({ id, title: t, 'primary-type': 'Album', 'secondary-types': [], 'first-release-date': y, 'artist-credit': AC });
+const rg = (id, t, y, ty = 'Album') => ({ id, title: t, 'primary-type': ty, 'secondary-types': [], 'first-release-date': y, 'artist-credit': AC });
 const MBR = [
-  ['release-group?query', { 'release-groups': [rg(RG, 'El círculo', '2016-02-12'), rg(RG2, 'Mazas y catapultas', '2013')] }],
+  ['release-group?query', { count: 30, 'release-groups': [rg(RG, 'El círculo', '2016-02-12'), rg(RG2, 'Mazas y catapultas', '2013'), rg('44444444-4444-4444-4444-444444444444', 'Repartiendo arte', '2001', 'EP'), rg('55555555-5555-5555-5555-555555555555', 'Triple XXX', '2006', 'Single')] }],
   ['release-group?artist', { 'release-group-count': 2, 'release-groups': [rg(RG, 'El círculo', '2016-02-12'), rg(RG2, 'Mazas y catapultas', '2013')] }],
   ['release-group/', { genres: [{ name: 'hip hop', count: 3 }, { name: 'spanish hip hop', count: 2 }] }],
   ['release?release-group', { releases: [{ id: REL, title: 'El círculo', date: '2016-02-12', country: 'ES', barcode: '8435008881234', media: [{ format: '12" Vinyl' }], 'label-info': [{ label: { name: 'Boa' }, 'catalog-number': 'BOA-1' }] }] }],
@@ -60,9 +60,15 @@ async function run(browser, label, viewport, mobile) {
 
   // Añadir por nombre, con edición
   await p.click('a[href="#anadir"] >> visible=true');
-  await p.fill('#fa', 'El circulo'); await p.click('#fs button');
+  await p.fill('#fa', 'El circulo'); await p.press('#fa', 'Enter');
   await p.waitForSelector('[data-add]');
-  ok(await p.locator('#out .row').count() === 2, 'busca por nombre en MusicBrainz');
+  ok(await p.locator('#rl .row').count() === 4, 'busca por nombre en MusicBrainz');
+  await p.fill('#rf', 'mazas'); ok(await p.locator('#rl .row').count() === 1, 'filtra dentro de los resultados');
+  await p.fill('#rf', ''); await p.click('[data-tf="EP"]'); ok(await p.locator('#rl .row').count() === 1, 'filtra por tipo (EP)');
+  await p.click('[data-tf=""]'); ok(await p.locator('#more').count() === 1, 'ofrece ver más resultados');
+  await p.fill('#fa', ''); await p.type('#fa', 'kase circ', { delay: 30 });
+  await p.waitForSelector('#rl .row', { timeout: 8000 });
+  ok(await p.locator('#rl .row').count() === 4, 'busca mientras escribes, sin pulsar Buscar');
   await shot('1');
   await p.locator('[data-add]').first().click();
   await p.waitForSelector('text=12" Vinyl');
@@ -77,7 +83,7 @@ async function run(browser, label, viewport, mobile) {
   await p.click('[data-mode=barras]'); await p.fill('#fa', '8435008881234'); await p.click('#fs button');
   await p.waitForSelector('#out .own');
   ok(true, 'reconoce por código de barras un disco que ya tienes');
-  await p.click('[data-mode=artista]'); await p.fill('#fa', 'Kase.O'); await p.click('#fs button');
+  await p.click('[data-mode=artista]'); await p.fill('#fa', 'Kase.O'); await p.press('#fa', 'Enter');
   await p.click('[data-art]'); await p.waitForSelector('text=tienes o quieres 2');
   ok(true, 'muestra la discografía del artista marcando lo que tienes');
 
@@ -99,7 +105,7 @@ async function run(browser, label, viewport, mobile) {
   // Deseados con tiendas
   await p.goto(BASE + '#deseados'); await p.waitForSelector('.shop');
   const hrefs = await p.locator('.wr .shop').evaluateAll(a => a.map(x => x.href));
-  ok(hrefs.length === 5 && hrefs.some(h => h.includes('todocoleccion.net') && h.includes('Mazas')), `enlaces de compra en deseados (${hrefs.length})`);
+  ok(hrefs.length === 8 && hrefs.some(h => h.includes('todocoleccion.net') && h.includes('Mazas')) && hrefs.some(h => h.includes('fnac.es')), `enlaces de compra en deseados (${hrefs.length})`);
   await shot('4');
   await p.click('[data-got]'); await p.waitForSelector('.sheet');
   await p.keyboard.press('Escape');
@@ -133,7 +139,7 @@ async function run(browser, label, viewport, mobile) {
   // Ya no hay deseados (pasó a la colección): añadir uno a mano para ver Bandcamp
   await p.goto(BASE + '#anadir'); await p.click('#man'); await p.fill('#mt', 'Disco raro'); await p.fill('#ma', 'Grupo local'); await p.click('#mes [data-v=deseo]'); await p.click('#mf .btn.full');
   await p.waitForSelector('#buy:not([hidden]) .shop');
-  ok(await p.locator('#buy .shop').count() === 6, 'añadir a mano como deseado, con Bandcamp activado');
+  ok(await p.locator('#buy .shop').count() === 9, 'añadir a mano como deseado, con Bandcamp activado');
   await p.keyboard.press('Escape');
 
   // Aviso de versión nueva

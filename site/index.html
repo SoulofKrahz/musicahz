@@ -172,7 +172,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 .wr{flex-wrap:wrap}.wr .shops{flex-basis:100%;padding-left:64px}
 .shops{display:flex;gap:6px;flex-wrap:wrap}
 .shop{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12.5px;font-weight:600;text-decoration:none;min-height:34px}
-.shop svg{width:13px;height:13px;color:var(--mu)}
+.shop svg{width:13px;height:13px;color:var(--mu)}.shop.su{border-style:dashed}
 .own{font-size:12px;font-weight:600;color:var(--ok);display:inline-flex;align-items:center;gap:3px}.own svg{width:14px;height:14px}
 .grp{font:600 20px Newsreader,serif;margin:22px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}.grp small{font:500 13px Inter,sans-serif;color:var(--mu)}
 .grp:first-child{margin-top:0}
@@ -201,7 +201,11 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 .stars{display:flex;gap:2px}.stars button{width:40px;height:40px;display:grid;place-items:center;color:var(--bd)}.stars button.on{color:var(--gold)}.stars svg{width:24px;height:24px}.stars button.on svg{fill:currentColor}
 .buy{background:var(--tint);border-radius:14px;padding:12px 14px;margin-bottom:14px}.buy b{display:flex;gap:6px;align-items:center;color:var(--em);font-size:14px;margin-bottom:8px}.buy .shop{background:var(--card)}
 .trk{list-style:none;padding:0;font-size:14px}.trk li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--bd)}.trk li span:first-child{color:var(--mu);width:2.2em;flex:none;text-align:right}.trk li span:nth-child(2){flex:1}.trk li span:last-child{color:var(--mu);font-variant-numeric:tabular-nums}
-.scan{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;margin:12px 0}.scan video{width:100%;height:100%;object-fit:cover}.scan::after{content:"";position:absolute;left:12%;right:12%;top:46%;height:2px;background:#f43f5e;box-shadow:0 0 12px #f43f5e}
+.scan{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;margin:12px 0 8px;cursor:crosshair}.scan video{width:100%;height:100%;object-fit:cover;display:block}
+.sfr{position:absolute;left:12%;right:12%;top:28%;bottom:28%;border:2px solid #fff;border-radius:12px;box-shadow:0 0 0 999px #0000006b}.sfr::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:#f43f5e;box-shadow:0 0 10px #f43f5e;animation:scl 1.6s ease-in-out infinite alternate}
+@keyframes scl{from{transform:translateY(-34px)}to{transform:translateY(34px)}}
+.zr{display:flex;align-items:center;gap:10px;margin:0 2px 12px;color:var(--mu)}.zr input{flex:1;accent-color:var(--em2);height:32px}.zr b{width:3em;text-align:right;color:var(--tx);font-variant-numeric:tabular-nums}
+.sform .sbox input{background:var(--bg);font-size:17px;padding-block:13px}.rbar{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 /* Ajustes (como Noticiahz) */
 .modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;grid-template-columns:minmax(0,1fr);padding:16px}.modal.show{display:grid}
 .modal .ov{z-index:1}
@@ -274,7 +278,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 
 <script>
 {
-const VER = '2026-12-03-2';
+const VER = '2026-12-03-3';
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -301,15 +305,22 @@ const LG = ls.get('mz_lg', []);
 const log = m => { LG.unshift({ t: Date.now(), m: String(m) }); LG.length = Math.min(LG.length, 60); ls.set('mz_lg', LG); };
 
 /* ---------- Preferencias ---------- */
+// [clave, nombre, descripción, buscador, tipo] · n = nuevo, u = segunda mano. El Corte Inglés busca con Google dentro de su web
 const SHOPS = [
-  ['discogs', 'Discogs', 'Tiendas y particulares de todo el mundo', q => `https://www.discogs.com/search/?q=${q}&type=release`],
-  ['todocoleccion', 'Todocoleccion', 'Segunda mano y coleccionismo en España', q => `https://www.todocoleccion.net/buscador?bu=${q}`],
-  ['wallapop', 'Wallapop', 'Segunda mano cerca de ti', q => `https://es.wallapop.com/app/search?keywords=${q}`],
-  ['ebay', 'eBay', 'Nuevo y usado, subastas', q => `https://www.ebay.es/sch/i.html?_nkw=${q}`],
-  ['amazon', 'Amazon', 'Ediciones nuevas', q => `https://www.amazon.es/s?k=${q}&i=popular`],
-  ['bandcamp', 'Bandcamp', 'Directo del artista: CD, vinilo y casete', q => `https://bandcamp.com/search?q=${q}`],
+  ['amazon', 'Amazon', 'Ediciones nuevas, envío rápido', q => `https://www.amazon.es/s?k=${q}&i=popular`, 'n'],
+  ['fnac', 'FNAC', 'CD y vinilo nuevos', q => `https://www.fnac.es/SearchResult/ResultList.aspx?Search=${q}`, 'n'],
+  ['eci', 'El Corte Inglés', 'CD y vinilo nuevos (búsqueda con Google en su web)', q => `https://www.google.com/search?q=site%3Aelcorteingles.es+${q}`, 'n'],
+  ['casadellibro', 'Casa del Libro', 'También vende música', q => `https://www.casadellibro.com/?query=${q}`, 'n'],
+  ['mediamarkt', 'MediaMarkt', 'Novedades en CD y vinilo', q => `https://www.mediamarkt.es/es/search.html?query=${q}`, 'n'],
+  ['bandcamp', 'Bandcamp', 'Directo del artista: CD, vinilo y casete', q => `https://bandcamp.com/search?q=${q}`, 'n'],
+  ['discogs', 'Discogs', 'Tiendas y particulares de todo el mundo', q => `https://www.discogs.com/search/?q=${q}&type=release`, 'u'],
+  ['todocoleccion', 'Todocoleccion', 'Segunda mano y coleccionismo en España', q => `https://www.todocoleccion.net/buscador?bu=${q}`, 'u'],
+  ['wallapop', 'Wallapop', 'Segunda mano cerca de ti', q => `https://es.wallapop.com/app/search?keywords=${q}`, 'u'],
+  ['vinted', 'Vinted', 'Segunda mano entre particulares', q => `https://www.vinted.es/catalog?search_text=${q}`, 'u'],
+  ['milanuncios', 'Milanuncios', 'Anuncios de segunda mano', q => `https://www.milanuncios.com/anuncios/?s=${q}`, 'u'],
+  ['ebay', 'eBay', 'Nuevo y usado, subastas', q => `https://www.ebay.es/sch/i.html?_nkw=${q}`, 'u'],
 ];
-const DEF = { fsv: 2, theme: 'auto', ah: null, as: null, fs: .9, rm: false, layout: 'grid', group: true, start: 'coleccion', defFormat: 'CD', autoTags: true, askEd: true, shops: { discogs: true, todocoleccion: true, wallapop: true, ebay: true, amazon: true, bandcamp: false }, shopFmt: true, bkRemind: true };
+const DEF = { fsv: 2, theme: 'auto', ah: null, as: null, fs: .9, rm: false, layout: 'grid', group: true, start: 'coleccion', defFormat: 'CD', autoTags: true, askEd: true, shops: { amazon: true, fnac: true, eci: true, casadellibro: true, mediamarkt: false, bandcamp: false, discogs: true, todocoleccion: true, wallapop: true, vinted: false, milanuncios: false, ebay: true }, shopFmt: true, bkRemind: true };
 let P = { ...DEF, ...ls.get('mz_pf', {}) }; P.shops = { ...DEF.shops, ...(P.shops || {}) };
 if (P.fsv !== 2) { P.fs = { 0.9: .9, 1: .9, 1.12: 1, 1.25: 1.12 }[P.fs] || .9; P.fsv = 2; ls.set('mz_pf', P); } // escala nueva: el antiguo «Pequeño» es el «Normal»
 const PRE = [['Índigo', null, null], ['Esmeralda', 158, .9], ['Turquesa', 185, .85], ['Azul', 214, .9], ['Violeta', 272, .7], ['Rosa', 328, .75], ['Coral', 6, .85], ['Naranja', 27, .95], ['Ámbar', 42, .95], ['Grafito', 215, .12]];
@@ -343,8 +354,9 @@ const wish = () => discos.filter(d => d.estado === 'deseo');
 /* ---------- MusicBrainz: cola a 1 petición/segundo ---------- */
 const MB = 'https://musicbrainz.org/ws/2/';
 let last = 0, chain = Promise.resolve();
-function mb(path, params = {}) {
+function mb(path, params = {}, stale) {
   const run = async () => {
+    if (stale && stale()) throw Object.assign(new Error('superada'), { stale: 1 });
     const wait = Math.max(0, last + 1100 - Date.now()); if (wait) await new Promise(r => setTimeout(r, wait));
     const u = new URL(MB + path); for (const k in params) u.searchParams.set(k, params[k]); u.searchParams.set('fmt', 'json');
     for (let i = 0; i < 3; i++) {
@@ -354,13 +366,12 @@ function mb(path, params = {}) {
       log(`MusicBrainz ${r.status} en ${path.split('/')[0]}`);
       if (r.status === 503 || r.status === 429) { await new Promise(x => setTimeout(x, 2000 * (i + 1))); continue; }
       if (r.status === 404) throw new Error('No existe en MusicBrainz');
-      throw new Error('MusicBrainz respondió ' + r.status);
+      throw Object.assign(new Error('MusicBrainz respondió ' + r.status), { code: r.status });
     }
     throw new Error('MusicBrainz está saturado, prueba en unos segundos');
   };
   const p = chain.then(run, run); chain = p.catch(() => {}); return p;
 }
-const q = s => '"' + String(s).replace(/["\\]/g, ' ').trim() + '"';
 const coverUrl = (d, n = 250) => d.rel ? `https://coverartarchive.org/release/${d.rel}/front-${n}` : d.rg ? `https://coverartarchive.org/release-group/${d.rg}/front-${n}` : '';
 const initials = s => esc(String(s || '?').replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?');
 const cv = (o, big, extra = '') => { const u = coverUrl(o, big ? 500 : 250); return `<div class="cv" style="--h:${hue(o.title + o.artist)}">${extra}<span>${initials(o.title)}</span>${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`; };
@@ -370,11 +381,11 @@ const FW = { Vinilo: 'vinilo', CD: 'cd', Casete: 'cassette' };
 function shopLinks(d) {
   const on = SHOPS.filter(s => P.shops[s[0]]);
   if (!on.length) return `<span class="muted">Activa alguna tienda en Ajustes → Tiendas.</span>`;
-  return on.map(([k, n, , f]) => { const txt = [d.artist, d.title, P.shopFmt && FW[d.format]].filter(Boolean).join(' '); const qq = encodeURIComponent(k === 'discogs' && d.barcode ? d.barcode : txt); return `<a class="shop" href="${esc(f(qq))}" target="_blank" rel="noopener">${ico('ext')}${esc(n)}</a>`; }).join('');
+  return on.map(([k, n, , f, kind]) => { const txt = [d.artist, d.title, P.shopFmt && FW[d.format]].filter(Boolean).join(' '); const qq = encodeURIComponent(k === 'discogs' && d.barcode ? d.barcode : txt); return `<a class="shop ${kind === 'u' ? 'su' : ''}" href="${esc(f(qq))}" target="_blank" rel="noopener" title="${kind === 'u' ? 'Segunda mano' : 'Nuevo'}">${ico('ext')}${esc(n)}</a>`; }).join('');
 }
 
 /* ---------- Navegación, capas y Atrás del móvil ---------- */
-const st = { view: 'coleccion', q: '', flags: new Set(), fmt: '', tag: '', gen: '', sort: ls.get('mz_sort', 'artista'), addMode: ls.get('mz_add', 'nombre'), results: null, busy: false, err: '', artists: null, artistRgs: null };
+const st = { view: 'coleccion', q: '', flags: new Set(), fmt: '', tag: '', gen: '', sort: ls.get('mz_sort', 'artista'), addMode: ls.get('mz_add', 'nombre'), results: null, busy: false, err: '', artists: null, artistRgs: null, seq: 0, rf: '', tf: '' };
 const VIEWS = [['coleccion', 'Colección', 'disc'], ['deseados', 'Deseados', 'star'], ['anadir', 'Añadir', 'plus'], ['stats', 'Estadísticas', 'chart']];
 function nav() {
   const h = VIEWS.map(([k, l, i]) => `<a href="#${k}" class="${st.view === k ? 'on' : ''}" ${st.view === k ? 'aria-current="page"' : ''}>${ico(i)}<span>${l}</span></a>`).join('');
@@ -465,7 +476,7 @@ function vWish() {
   $('#app').innerHTML = `<div class="vh"><div><h1>Deseados</h1><p>${W.length ? `${plural(W.length, 'disco', 'discos')} que quieres conseguir. Los enlaces buscan el disco en cada tienda.` : 'Los discos que quieres conseguir.'}</p></div><a class="btn o" href="#anadir">${ico('plus')}Añadir</a></div>
   ${W.length ? `<div class="list">${W.map(d => `<div class="row wr"><button class="rb" data-open="${esc(d.id)}">${cv(d)}<div class="m"><b>${esc(d.title)}</b><small>${esc([d.artist, d.year, d.format].filter(Boolean).join(' · '))}</small></div></button><div class="r"><button class="btn sm o" data-got="${esc(d.id)}">${ico('check')}Ya lo tengo</button></div><div class="shops">${shopLinks(d)}</div></div>`).join('')}</div>
   <p class="muted" style="margin-top:12px">Las tiendas que salen se eligen en Ajustes → Tiendas.</p>`
-  : `<div class="card empty"><h3>Tu lista está vacía</h3><p>Al buscar un disco, pulsa la ★ para guardarlo aquí. Tendrás enlaces para buscarlo en Discogs, Todocoleccion, Wallapop y más.</p><a class="btn" href="#anadir">Buscar discos</a></div>`}`;
+  : `<div class="card empty"><h3>Tu lista está vacía</h3><p>Al buscar un disco, pulsa la ★ para guardarlo aquí. Tendrás enlaces para buscarlo en tiendas de nuevo y de segunda mano.</p><a class="btn" href="#anadir">Buscar discos</a></div>`}`;
 }
 
 /* ---------- Ficha de un disco ---------- */
@@ -527,63 +538,106 @@ async function loadTracks(d) {
 }
 
 /* ---------- Añadir ---------- */
+// Búsqueda libre: cada palabra vale tanto para el título como para el artista, admite palabras a medias (mientras
+// escribes), tildes de menos y alguna letra cambiada. Si no hay nada con TODAS las palabras, se buscan las más parecidas.
+const toks = s => norm(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean).slice(0, 8);
+const grp = t => { const a = [t]; if (t.length >= 2) a.push(t + '*'); if (t.length >= 5) a.push(t + '~1'); return '(' + a.join(' OR ') + ')'; };
+const rgPart = t => `(releasegroup:${grp(t)} OR artist:${grp(t)})`;
+const arPart = t => `(artist:${grp(t)} OR alias:${grp(t)})`;
+const KIND = r => (r.sec || []).includes('Compilation') ? 'Recopilatorio' : (r.sec || []).includes('Live') ? 'Directo' : TYPES[r.type] || 'Otro';
+const curList = () => st.addMode === 'artista' ? (st.artistRgs?.list || []) : (st.results?.mode === st.addMode ? st.results.list : []);
+const shown = () => { const f = toks(st.rf || ''); return curList().filter(r => (!st.tf || KIND(r) === st.tf) && f.every(t => norm([r.title, r.artist, r.year, r.typeL, r.fmtL, r.country, r.label].join(' ')).includes(t))); };
 function vAdd() {
   const m = st.addMode, cam = 'BarcodeDetector' in window && window.isSecureContext;
   const form = {
-    nombre: `<form id="fs" class="form"><label class="fld"><span>Disco</span><input id="fa" placeholder="Título del disco" autocomplete="off" enterkeyhint="search"></label><label class="fld"><span>Artista (opcional)</span><input id="fb" placeholder="Para afinar la búsqueda" autocomplete="off" enterkeyhint="search"></label><button class="btn full">${ico('search')}Buscar en MusicBrainz</button></form>`,
-    artista: `<form id="fs" class="form"><label class="fld full"><span>Artista o grupo</span><input id="fa" placeholder="Nombre del artista" autocomplete="off" enterkeyhint="search"></label><button class="btn full">${ico('user')}Buscar artista</button></form>`,
+    nombre: `<form id="fs" class="sform"><label class="sbox">${ico('search')}<input id="fa" type="search" placeholder="Disco, artista o los dos: «circulo kase»" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Buscar disco"></label></form><p class="muted" style="margin-top:8px">Busca mientras escribes. No hace falta el nombre exacto: valen palabras sueltas, sin tildes y con alguna errata.</p>`,
+    artista: `<form id="fs" class="sform"><label class="sbox">${ico('user')}<input id="fa" type="search" placeholder="Nombre del artista o grupo" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Buscar artista"></label></form><p class="muted" style="margin-top:8px">Elige el artista y verás toda su discografía para marcar lo que tienes.</p>`,
     barras: `<form id="fs" class="form"><label class="fld full"><span>Código de barras (EAN/UPC)</span><input id="fa" inputmode="numeric" placeholder="Las cifras de debajo de las barras" autocomplete="off" enterkeyhint="search"></label><button class="btn full">${ico('search')}Buscar edición</button></form>
      <div class="brow" style="margin-top:10px">${cam ? `<button class="btn g" id="scan">${ico('cam')}Escanear con la cámara</button><label class="btn g">${ico('bar')}Foto del código<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>` : `<p class="muted">Este navegador no lee códigos con la cámara (Chrome en Android sí). Escríbelo a mano.</p>`}</div><div id="cam"></div>`
   }[m];
   $('#app').innerHTML = `<div class="vh"><div><h1>Añadir disco</h1><p>Datos y portadas de MusicBrainz y Cover Art Archive.</p></div></div>
-   <div class="seg" style="margin-bottom:14px" role="group" aria-label="Forma de buscar">${[['nombre', 'Por nombre'], ['artista', 'Por artista'], ['barras', 'Código de barras']].map(([k, l]) => `<button data-mode="${k}" class="${m === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+   <div class="seg" style="margin-bottom:14px" role="group" aria-label="Forma de buscar">${[['nombre', 'Buscar'], ['artista', 'Por artista'], ['barras', 'Código de barras']].map(([k, l]) => `<button data-mode="${k}" class="${m === k ? 'on' : ''}">${l}</button>`).join('')}</div>
    <div class="card">${form}</div><div id="out" class="sec" style="margin-top:18px"></div>
    <p class="muted" style="margin-top:18px">¿No aparece? <button class="lnk" id="man">Añadirlo a mano</button> (maquetas, autoediciones, discos raros…).</p>`;
-  if (st.lastQ && st.lastQ.mode === m) { $('#fa').value = st.lastQ.a || ''; if ($('#fb')) $('#fb').value = st.lastQ.b || ''; }
+  if (st.lastQ && st.lastQ.mode === m) $('#fa').value = st.lastQ.a || '';
   outRender();
 }
 function resRow(r) {
   const own = r.rg && ownedRg(r.rg);
   return `<div class="row">${cv(r)}<div class="m"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small><small>${esc([r.year, r.typeL, r.fmtL, r.country].filter(Boolean).join(' · '))}</small></div><div class="r">${own ? `<button class="own" data-open="${esc(own.id)}">${ico('check')}${own.estado === 'deseo' ? 'Deseado' : 'Lo tienes'}</button>` : `<button class="btn sm o" data-want="${esc(r.key)}" aria-label="Añadir a deseados" title="Lo quiero">${ico('star')}</button><button class="btn sm" data-add="${esc(r.key)}">Añadir</button>`}</div></div>`;
 }
+// Solo la lista (al filtrar dentro de los resultados no se repinta la caja de filtro, así no se pierde el foco)
+function listRender() {
+  const L = shown(), all = curList(), el = $('#rl'); if (!el) return;
+  el.innerHTML = L.length ? L.map(resRow).join('') : `<p class="muted" style="padding:14px">${all.length ? 'Nada con este filtro.' : st.addMode === 'artista' ? 'Sin álbumes ni EPs en MusicBrainz.' : 'Sin resultados. Prueba con otras palabras o con menos.'}</p>`;
+  const c = $('#rc'); if (c) c.textContent = L.length === all.length ? '' : ` · mostrando ${L.length}`;
+}
 function outRender() {
   const o = $('#out'); if (!o) return;
-  if (st.busy) { o.innerHTML = `<p class="muted">Buscando en MusicBrainz…</p>`; return; }
-  if (st.err) { o.innerHTML = `<div class="card"><p>${esc(st.err)}</p></div>`; return; }
-  if (st.addMode === 'artista' && st.artistRgs) { const { name, list } = st.artistRgs, n = list.filter(r => ownedRg(r.rg)).length; o.innerHTML = `<h2>${esc(name)} · ${plural(list.length, 'lanzamiento', 'lanzamientos')} · tienes o quieres ${n}</h2><div class="list">${list.map(resRow).join('') || '<p class="muted" style="padding:14px">Sin álbumes ni EPs en MusicBrainz.</p>'}</div>`; return; }
-  if (st.addMode === 'artista' && st.artists) { o.innerHTML = `<h2>¿Cuál de ellos?</h2><div class="list">${st.artists.map(a => `<button class="row" data-art="${esc(a.id)}" data-name="${esc(a.name)}"><div class="m"><b>${esc(a.name)}</b><small>${esc([a.disambiguation, a.country, a.type].filter(Boolean).join(' · ') || 'Sin más datos')}</small></div>${ico('plus')}</button>`).join('') || '<p class="muted" style="padding:14px">Ningún artista con ese nombre.</p>'}</div>`; return; }
-  if (st.results && st.results.mode === st.addMode) o.innerHTML = `<h2>${plural(st.results.list.length, 'resultado', 'resultados')}</h2><div class="list">${st.results.list.map(resRow).join('') || '<p class="muted" style="padding:14px">Sin resultados. Prueba con menos palabras o sin el artista.</p>'}</div>`;
-  else o.innerHTML = '';
+  const wait = st.busy ? `<p class="muted" style="margin:0 2px 10px">Buscando en MusicBrainz…</p>` : '';
+  if (st.err && !st.busy) { o.innerHTML = `<div class="card"><p>${esc(st.err)}</p></div>`; return; }
+  const all = curList();
+  if (st.addMode === 'artista' && !st.artistRgs) {
+    o.innerHTML = wait + (st.artists ? `<h2>¿Cuál de ellos?</h2><div class="list">${st.artists.map(a => `<button class="row" data-art="${esc(a.id)}" data-name="${esc(a.name)}"><div class="m"><b>${esc(a.name)}</b><small>${esc([a.disambiguation, a.country, a.type].filter(Boolean).join(' · ') || 'Sin más datos')}</small></div>${ico('plus')}</button>`).join('') || '<p class="muted" style="padding:14px">Ningún artista con ese nombre.</p>'}</div>` : '');
+    return;
+  }
+  if (!all.length && !(st.addMode === 'artista' && st.artistRgs) && !(st.results && st.results.mode === st.addMode)) { o.innerHTML = wait; return; }
+  const kinds = countBy(all, KIND), R = st.results;
+  let head;
+  if (st.addMode === 'artista') { const n = all.filter(r => ownedRg(r.rg)).length; head = `<h2><button class="lnk" id="arb">‹ Otros artistas</button></h2><h2>${esc(st.artistRgs.name)} · ${plural(all.length, 'lanzamiento', 'lanzamientos')} · tienes o quieres ${n}<span id="rc"></span></h2>`; }
+  else head = `<h2>${R.total > all.length ? `${all.length} de ${R.total} resultados` : plural(all.length, 'resultado', 'resultados')}<span id="rc"></span></h2>${R.loose ? `<p class="muted" style="margin:-4px 2px 10px">Nada coincide con todas las palabras: estos son los más parecidos.</p>` : ''}`;
+  if (st.tf && !kinds.some(k => k[0] === st.tf)) st.tf = '';
+  o.innerHTML = wait + head + (all.length > 3 ? `<div class="rbar"><label class="sbox">${ico('search')}<input id="rf" type="search" placeholder="Filtrar estos resultados: año, título, tipo…" value="${esc(st.rf || '')}" autocomplete="off" aria-label="Filtrar resultados"></label>${kinds.length > 1 ? `<div class="chips"><button class="chip ${!st.tf ? 'on' : ''}" data-tf="">Todo</button>${kinds.map(([k, n]) => `<button class="chip ${st.tf === k ? 'on' : ''}" data-tf="${esc(k)}">${esc(k)} ${n}</button>`).join('')}</div>` : ''}</div>` : '')
+    + `<div class="list" id="rl"></div>` + (st.addMode === 'nombre' && R.total > all.length && !R.loose ? `<button class="btn g w" id="more" style="margin-top:12px">Ver más resultados</button>` : '');
+  listRender();
 }
 const fromRg = g => ({ key: 'rg:' + g.id, rg: g.id, title: g.title, artist: credit(g['artist-credit']), artistId: g['artist-credit']?.[0]?.artist?.id || '', year: yr(g['first-release-date']), type: g['primary-type'] || '', sec: g['secondary-types'] || [], typeL: typeLabel(g['primary-type'], g['secondary-types']) });
 const fromRel = r => { const fm = (r.media || []).map(m => m.format).filter(Boolean), li = r['label-info']?.[0], g = r['release-group'] || {}; return { key: 'rel:' + r.id, rel: r.id, rg: g.id || '', title: r.title, artist: credit(r['artist-credit']), artistId: r['artist-credit']?.[0]?.artist?.id || '', year: yr(g['first-release-date'] || r.date), relDate: r.date || '', country: r.country || '', barcode: r.barcode || '', label: li?.label?.name || '', catno: li?.['catalog-number'] || '', type: g['primary-type'] || '', sec: g['secondary-types'] || [], typeL: typeLabel(g['primary-type']), fmtL: fm.join(' + '), format: mapFormat(fm[0]) }; };
-async function search(a, b) {
-  st.busy = true; st.err = ''; st.lastQ = { mode: st.addMode, a, b }; outRender();
+// Lucene primero; si MusicBrainz no entiende la consulta (400), búsqueda de texto simple (dismax)
+async function mbSearch(ent, lucene, raw, params, stale) {
+  try { return await mb(ent, { query: lucene, ...params }, stale); }
+  catch (e) { if (e.code === 400) { log(`Consulta no aceptada, se usa búsqueda simple: ${raw}`); return mb(ent, { query: raw, dismax: 'true', ...params }, stale); } throw e; }
+}
+async function search(a, more) {
+  const my = ++st.seq, stale = () => my !== st.seq, mode = st.addMode;
+  st.busy = true; st.err = ''; st.lastQ = { mode, a }; if (!more) { st.rf = ''; st.tf = ''; } outRender();
   try {
-    if (st.addMode === 'nombre') {
-      const parts = []; if (a) parts.push('releasegroup:' + q(a)); if (b) parts.push('artist:' + q(b));
-      const r = await mb('release-group', { query: parts.join(' AND '), limit: 25 });
-      st.results = { mode: 'nombre', list: (r['release-groups'] || []).map(fromRg) };
-    } else if (st.addMode === 'barras') {
+    if (mode === 'nombre') {
+      const tk = toks(a); if (!tk.length) { st.results = null; throw new Error(''); }
+      const off = more ? st.results.list.length : 0;
+      const r = await mbSearch('release-group', tk.map(rgPart).join(' AND '), a, { limit: 25, offset: off }, stale);
+      let list = (r['release-groups'] || []).map(fromRg), total = r.count ?? list.length, loose = false;
+      if (more) list = st.results.list.concat(list.filter(x => !st.results.list.some(y => y.key === x.key)));
+      else if (list.length < 5 && tk.filter(t => t.length > 1).length > 1) {
+        const r2 = await mbSearch('release-group', tk.filter(t => t.length > 1).map(rgPart).join(' OR '), a, { limit: 25 }, stale);
+        const extra = (r2['release-groups'] || []).map(fromRg).filter(x => !list.some(y => y.key === x.key));
+        if (extra.length) { loose = !list.length; list = list.concat(extra); total = list.length; }
+      }
+      st.results = { mode, list, total, loose };
+    } else if (mode === 'barras') {
       const code = a.replace(/\D/g, ''); if (code.length < 8) throw new Error('El código debe tener al menos 8 cifras.');
-      const r = await mb('release', { query: 'barcode:' + code, limit: 10 });
-      st.results = { mode: 'barras', list: (r.releases || []).map(fromRel) };
+      const r = await mb('release', { query: 'barcode:' + code, limit: 10 }, stale);
+      st.results = { mode, list: (r.releases || []).map(fromRel), total: 0 };
       if (!st.results.list.length) st.err = `Ese código (${code}) no está en MusicBrainz. Búscalo por nombre o añádelo a mano.`;
     } else {
+      const tk = toks(a); if (!tk.length) { st.artists = null; throw new Error(''); }
       st.artistRgs = null;
-      const r = await mb('artist', { query: 'artist:' + q(a), limit: 8 });
+      const r = await mbSearch('artist', tk.map(arPart).join(' AND '), a, { limit: 10 }, stale);
       st.artists = (r.artists || []).map(x => ({ id: x.id, name: x.name, disambiguation: x.disambiguation, country: x.country, type: x.type }));
     }
-  } catch (e) { st.err = e.message; }
+  } catch (e) { if (e.stale) return; st.err = e.message; }
+  if (stale()) return;
   st.busy = false; outRender();
 }
 async function loadArtist(id, name) {
-  st.busy = true; st.err = ''; outRender();
+  const my = ++st.seq, stale = () => my !== st.seq;
+  st.busy = true; st.err = ''; st.rf = ''; st.tf = ''; outRender();
   try {
     let list = [], off = 0, total = 1;
-    while (off < total && off < 300) { const r = await mb('release-group', { artist: id, type: 'album|ep', limit: 100, offset: off }); total = r['release-group-count'] || 0; list = list.concat(r['release-groups'] || []); off += 100; }
+    while (off < total && off < 300) { const r = await mb('release-group', { artist: id, type: 'album|ep', limit: 100, offset: off }, stale); total = r['release-group-count'] || 0; list = list.concat(r['release-groups'] || []); off += 100; }
     st.artistRgs = { name, list: list.map(g => ({ ...fromRg(g), artist: name, artistId: id })).sort((a, b) => (a.year || '9999').localeCompare(b.year || '9999')) };
-  } catch (e) { st.err = e.message; }
+  } catch (e) { if (e.stale) return; st.err = e.message; }
+  if (stale()) return;
   st.busy = false; outRender();
 }
 const findRes = k => [...(st.results?.list || []), ...(st.artistRgs?.list || [])].find(r => r.key === k);
@@ -615,23 +669,59 @@ function manualAdd() {
     b.querySelector('#mf').onsubmit = async e => { e.preventDefault(); const t = b.querySelector('#mt').value.trim(), a = b.querySelector('#ma').value.trim(); if (!t || !a) return; const d = await addDisc({ title: t, artist: a, year: b.querySelector('#my').value.replace(/\D/g, '').slice(0, 4), format: b.querySelector('#mfm').value, genero: cap(b.querySelector('#mg').value.trim()) }, b.querySelector('#mes .on').dataset.v); openDisc(d.id); };
   });
 }
-let stream;
+// Escáner: cámara en alta resolución con enfoque continuo, zoom y linterna si el móvil los ofrece, y lectura alterna
+// del fotograma entero y del recuadro central ampliado (un «zoom digital» que ayuda con códigos pequeños o lejanos).
+// Un código se acepta si su dígito de control es correcto o si sale igual dos veces seguidas.
+const FMT = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+const eanOk = c => { if (!/^(\d{8}|\d{12,14})$/.test(c)) return false; const d = c.split('').map(Number), k = d.pop(); let s = 0; d.reverse().forEach((n, i) => { s += n * (i % 2 ? 1 : 3); }); return (10 - s % 10) % 10 === k; };
+let stream, track, torchOn = false;
 async function startScan() {
   const box = $('#cam'); if (!box) return;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    box.innerHTML = `<div class="scan"><video playsinline muted></video></div><button class="btn g w" id="stop">Cancelar</button>`;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] } }); }
+    catch (e) { if (e.name === 'NotAllowedError') throw e; stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); }
+    track = stream.getVideoTracks()[0];
+    let caps = {}; try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) {}
+    const z = caps.zoom && caps.zoom.max > caps.zoom.min ? caps.zoom : null;
+    box.innerHTML = `<div class="scan" id="scv"><video playsinline muted></video><div class="sfr"></div></div>
+      <p class="muted" style="margin:0 2px 10px">Encaja las barras dentro del recuadro, a un palmo. Si sale borroso, aléjalo un poco y usa el zoom; toca la imagen para enfocar.</p>
+      ${z ? `<label class="zr">${ico('search')}<input type="range" id="zm" min="${z.min}" max="${Math.min(z.max, 8)}" step="${z.step || 0.1}" aria-label="Zoom"><b id="zv"></b></label>` : ''}
+      <div class="brow">${caps.torch ? `<button class="btn g" id="torch">Linterna</button>` : ''}<button class="btn g" id="stop">Cancelar</button></div>`;
     const v = box.querySelector('video'); v.srcObject = stream; await v.play();
-    const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
-    box.querySelector('#stop').onclick = stopScan;
-    const tick = async () => { if (!stream) return; try { const c = await det.detect(v); if (c[0]) { const code = c[0].rawValue; stopScan(); $('#fa').value = code; search(code); return; } } catch (e) {} setTimeout(tick, 250); };
+    const setZ = n => { try { track.applyConstraints({ advanced: [{ zoom: n }] }); } catch (e) {} const zv = $('#zv'); if (zv) zv.textContent = `×${(+n).toFixed(1)}`; };
+    if (z) { const zi = $('#zm'), start = Math.min(Math.min(z.max, 8), Math.max(z.min, 2)); zi.value = start; setZ(start); zi.oninput = () => setZ(zi.value); }
+    if (caps.torch) $('#torch').onclick = () => { torchOn = !torchOn; try { track.applyConstraints({ advanced: [{ torch: torchOn }] }); } catch (e) {} $('#torch').classList.toggle('o', torchOn); };
+    if ((caps.focusMode || []).includes('single-shot')) $('#scv').onclick = () => { try { track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] }).then(() => setTimeout(() => { try { track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {} }, 1500)); } catch (e) {} };
+    $('#stop').onclick = stopScan;
+    const det = new BarcodeDetector({ formats: FMT }), cvs = document.createElement('canvas'), cx = cvs.getContext('2d', { willReadFrequently: true });
+    let n = 0, prev = '';
+    const tick = async () => {
+      if (!stream) return;
+      try {
+        let src = v;
+        if (n++ % 2 && v.videoWidth) { // recuadro central (el mismo que se ve en pantalla), ampliado
+          const sc = $('#scv'), vw = v.videoWidth, vh = v.videoHeight, ba = sc.clientWidth / sc.clientHeight; let sw = vw, sh = vh;
+          if (vw / vh > ba) sw = vh * ba; else sh = vw / ba;
+          const w = sw * .76, h = sh * .44, k = Math.min(2, 1400 / w); cvs.width = Math.round(w * k); cvs.height = Math.round(h * k);
+          cx.drawImage(v, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, cvs.width, cvs.height); src = cvs;
+        }
+        const c = (await det.detect(src))[0];
+        if (c) { const code = c.rawValue; if (eanOk(code) || code === prev) { navigator.vibrate?.(80); stopScan(); $('#fa').value = code; search(code); return; } prev = code; }
+      } catch (e) {}
+      setTimeout(tick, 120);
+    };
     tick();
-  } catch (e) { log('Cámara: ' + (e.name || e)); box.innerHTML = `<p class="muted" style="margin-top:10px">No se pudo abrir la cámara (${esc(e.name || 'permiso denegado')}). Prueba con «Foto del código».</p>`; }
+  } catch (e) { log('Cámara: ' + (e.name || e)); stopScan(); const b = $('#cam'); if (b) b.innerHTML = `<p class="muted" style="margin-top:10px">${e.name === 'NotAllowedError' ? 'No hay permiso para usar la cámara: actívalo en el candado de la barra de direcciones.' : `No se pudo abrir la cámara (${esc(e.name || 'error')}).`} Prueba con «Foto del código».</p>`; }
 }
-function stopScan() { stream?.getTracks().forEach(t => t.stop()); stream = null; if ($('#cam')) $('#cam').innerHTML = ''; }
+function stopScan() { stream?.getTracks().forEach(t => t.stop()); stream = null; track = null; torchOn = false; if ($('#cam')) $('#cam').innerHTML = ''; }
 async function scanPhoto(f) {
-  try { const bmp = await createImageBitmap(f); const c = await new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }).detect(bmp); if (!c[0]) return toast('No se ve ningún código en la foto'); $('#fa').value = c[0].rawValue; search(c[0].rawValue); }
-  catch (e) { toast('No se pudo leer la foto'); }
+  try {
+    const bmp = await createImageBitmap(f), det = new BarcodeDetector({ formats: FMT });
+    let c = (await det.detect(bmp))[0];
+    if (!c) { const w = bmp.width * .7, h = bmp.height * .5, cvs = document.createElement('canvas'); cvs.width = w; cvs.height = h; cvs.getContext('2d').drawImage(bmp, (bmp.width - w) / 2, (bmp.height - h) / 2, w, h, 0, 0, w, h); c = (await det.detect(cvs))[0]; }
+    if (!c) return toast('No se ve ningún código en la foto: acércate más y que salga nítido');
+    $('#fa').value = c.rawValue; search(c.rawValue);
+  } catch (e) { toast('No se pudo leer la foto'); }
 }
 
 /* ---------- Estadísticas ---------- */
@@ -713,7 +803,9 @@ function tabCo() {
     + set('Etiquetas', tags.length ? `${plural(tags.length, 'etiqueta', 'etiquetas')} en uso. Renómbralas o quítalas de todos los discos a la vez.` : 'Aún no hay etiquetas.', tags.length ? `<div class="gc">${tags.map(([t, n]) => `<div class="row"><div><b>#${esc(t)}</b><small>${plural(n, 'disco', 'discos')}</small></div><button class="btn sm g" data-tren="${esc(t)}">Renombrar</button><button class="btn sm d" data-tdel="${esc(t)}" aria-label="Quitar ${esc(t)}">${ico('t')}</button></div>`).join('')}</div>` : '');
 }
 function tabTi() {
-  $('#mc').innerHTML = set('Tiendas en Deseados', 'Cada enlace abre la búsqueda del disco en esa tienda. No son ofertas ni precios: compruébalo allí.', `<div class="gc">${SHOPS.map(([k, n, s]) => `<div class="row"><div><b>${n}</b><small>${s}</small></div><label class="sw"><input type="checkbox" data-shop="${k}" ${P.shops[k] ? 'checked' : ''} aria-label="${n}"><span></span></label></div>`).join('')}</div>`)
+  const sw = L => `<div class="gc">${L.map(([k, n, d]) => `<div class="row"><div><b>${n}</b><small>${d}</small></div><label class="sw"><input type="checkbox" data-shop="${k}" ${P.shops[k] ? 'checked' : ''} aria-label="${n}"><span></span></label></div>`).join('')}</div>`;
+  $('#mc').innerHTML = set('Tiendas de discos nuevos', 'Cada enlace abre la búsqueda del disco en esa tienda. No son ofertas ni precios: compruébalo allí.', sw(SHOPS.filter(x => x[4] === 'n')))
+    + set('Segunda mano', 'En Deseados salen con el borde discontinuo.', sw(SHOPS.filter(x => x[4] === 'u')))
     + set('Búsqueda', '', `<div class="gc">${swP('shopFmt', 'Incluir el formato', 'Añade «vinilo», «cd» o «cassette» a la búsqueda para no ver otras ediciones.')}</div>`);
 }
 function tabDatos() {
@@ -744,7 +836,8 @@ function tabAv() {
   })();
 }
 const CHANGES = [
-  [VER, ['Al instalar la app, su icono toma el color que tengas en ese momento (como Noticiahz)', 'Texto un poco más pequeño por defecto: el antiguo «Pequeño» es ahora «Normal»']],
+  [VER, ['Búsqueda libre mientras escribes: palabras sueltas del título y del artista, sin tildes y con erratas; si no hay nada con todas, salen las más parecidas', 'Filtra dentro de los resultados por texto o por tipo (álbum, EP, single, recopilatorio…) y «Ver más resultados»', 'Por artista también busca mientras escribes, y puedes volver a la lista de artistas', 'Más tiendas para buscar tus deseados: FNAC, El Corte Inglés, Casa del Libro, MediaMarkt, Vinted y Milanuncios (se eligen en Ajustes → Tiendas; las de segunda mano con borde discontinuo)', 'Escáner más fiable: más resolución, recuadro guía con zoom digital, zoom de la cámara y linterna si el móvil los tiene, toque para enfocar y comprobación del código']],
+  ['2026-12-03-2', ['Al instalar la app, su icono toma el color que tengas en ese momento (como Noticiahz)', 'Texto un poco más pequeño por defecto: el antiguo «Pequeño» es ahora «Normal»']],
   ['2026-12-03-1', ['Novedades a la vista en Ajustes → Avanzado, con lo nuevo de tu versión', 'Después de cada actualización se enseña qué ha cambiado']],
   ['2026-12-03-0', ['Ahora es Musicahz: sirve para cualquier música, no solo rap', 'Nueva sección Deseados con enlaces para buscar cada disco en Discogs, Todocoleccion, Wallapop, eBay, Amazon y Bandcamp (se eligen en Ajustes → Tiendas)', 'Género de cada disco: filtro en Colección y gráfico en Estadísticas', 'Ajustes con pestañas: apariencia y color, colección y etiquetas, tiendas, copias y avanzado', 'Se instala como app, abre sin conexión y avisa cuando hay versión nueva', 'Al eliminar un disco se puede deshacer']],
   ['Rapcolection', ['Primera versión: colección con portadas, búsqueda en MusicBrainz por nombre, artista y código de barras, ediciones, marcas y estadísticas']],
@@ -795,6 +888,9 @@ document.addEventListener('click', async e => {
   if (t.id === 'clr') { st.q = ''; st.flags.clear(); st.fmt = ''; st.tag = ''; st.gen = ''; return vCol(); }
   if (D.mode) { stopScan(); st.addMode = D.mode; st.err = ''; ls.set('mz_add', D.mode); return vAdd(); }
   if (D.art) return loadArtist(D.art, D.name);
+  if (D.tf !== undefined) { st.tf = D.tf; return outRender(); }
+  if (t.id === 'more') return search(st.lastQ.a, true);
+  if (t.id === 'arb') { st.artistRgs = null; st.seq++; st.busy = false; return outRender(); }
   if (D.add || D.want) { const r = findRes(D.add || D.want); if (!r) return; if (D.want) return addDisc(r, 'deseo'); if (r.rel || !r.rg || !P.askEd) return addDisc(r, 'tengo'); return pickEdition(r); }
   if (t.id === 'man') return manualAdd();
   if (t.id === 'scan') return startScan();
@@ -818,8 +914,11 @@ document.addEventListener('click', async e => {
   if (t.id === 'lgx') { LG.length = 0; ls.set('mz_lg', LG); return tabAv(); }
   if (t.id === 'rp') { if (!(await ask({ title: '¿Volver a los ajustes iniciales?', text: 'Tema, color, tamaño de letra, tiendas y opciones. Tus discos no se tocan.', ok: 'Restablecer' }))) return; P = JSON.parse(JSON.stringify(DEF)); setP({}); tabAv(); return toast('Ajustes restablecidos'); }
 });
-document.addEventListener('submit', e => { if (e.target.id !== 'fs') return; e.preventDefault(); const a = $('#fa').value.trim(), b = $('#fb')?.value.trim() || ''; if (!a && !b) return $('#fa').focus(); search(a, b); });
-document.addEventListener('input', e => { if (e.target.id === 'q') { st.q = e.target.value; const pos = e.target.selectionStart; clearTimeout(st.qt); st.qt = setTimeout(() => { vCol(); const i = $('#q'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 200); } });
+document.addEventListener('submit', e => { if (e.target.id !== 'fs') return; e.preventDefault(); const a = $('#fa').value.trim(); if (!a) return $('#fa').focus(); clearTimeout(st.lt); $('#fa').blur(); search(a); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'fa' && st.view === 'anadir' && st.addMode !== 'barras') { const v = e.target.value.trim(); clearTimeout(st.lt); if (toks(v).join('').length < 2) { st.seq++; st.busy = false; st.err = ''; if (st.addMode === 'artista') { st.artists = null; st.artistRgs = null; } else st.results = null; st.lastQ = { mode: st.addMode, a: v }; return outRender(); } st.lt = setTimeout(() => search(v), 650); return; }
+  if (e.target.id === 'rf') { st.rf = e.target.value; return listRender(); }
+  if (e.target.id === 'q') { st.q = e.target.value; const pos = e.target.selectionStart; clearTimeout(st.qt); st.qt = setTimeout(() => { vCol(); const i = $('#q'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 200); } });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'sort') { st.sort = t.value; ls.set('mz_sort', t.value); vCol(); }
