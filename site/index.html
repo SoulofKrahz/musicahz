@@ -295,7 +295,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 
 <script>
 {
-const VER = '2026-12-03-9';
+const VER = '2026-12-03-10';
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -422,14 +422,19 @@ const saveW = () => DB.set('webs', webs);
 const OFF = { 'official homepage': 'Web oficial', bandcamp: 'Bandcamp del artista', 'purchase for mail-order': 'Tienda oficial', 'purchase for download': 'Compra digital oficial', merchandising: 'Tienda oficial' };
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
 const AWC = ls.get('mz_awc', {});
+const webKeys = d => [norm(artOf(d)), norm(d.artist), d.artistId ? 'id:' + d.artistId : ''].filter(Boolean);
+const websOf = d => [...new Set(webKeys(d).flatMap(k => webs[k] || []))];
+// Repinta el bloque «Oficial» de todos los discos que haya en pantalla (al añadir o quitar una web, cambia para todo el artista)
+const refreshOff = () => document.querySelectorAll('[data-off]').forEach(el => { const d = byId(el.dataset.off); if (d) el.innerHTML = offRows(d, d.artistId && AWC[d.artistId] ? AWC[d.artistId].l : (el.dataset.mb ? JSON.parse(el.dataset.mb) : [])); });
 function offRows(d, mbLinks) {
-  const mine = webs[norm(artOf(d))] || [], seen = new Set();
+  const mine = websOf(d), seen = new Set();
   const row = (u, n, x) => { if (seen.has(u)) return ''; seen.add(u); return `<div class="slr"><a class="sl" href="${esc(u)}" target="_blank" rel="noopener"><span class="sn">${esc(n)}</span><span class="sd">${esc(host(u))}</span>${ico('ext')}</a>${x ? `<button class="ib nb" data-wdel="${esc(u)}" data-wd="${esc(d.id)}" aria-label="Quitar">${ico('x')}</button>` : ''}</div>`; };
   const rows = mine.map(u => row(u, 'Tu enlace', true)).join('') + (mbLinks || []).map(([u, n]) => row(u, n)).join('');
   return rows + (mbLinks == null && (d.artistId || d.rel) ? `<p class="slm">Buscando webs oficiales…</p>` : !rows ? `<p class="slm">MusicBrainz no tiene webs oficiales de ${esc(artOf(d))}.</p>` : '') + `<button class="sl sla" data-wadd="${esc(d.id)}"><span class="sn">${ico('plus')}Añadir web de compra</span><span class="sd">Para ${esc(artOf(d))}, si la conoces</span></button>`;
 }
 async function loadOfficial(d, root) {
-  const el = root.querySelector(`[data-off="${CSS.escape(d.id)}"]`); if (!el || el.dataset.done) return; el.dataset.done = 1;
+  const el = root.querySelector(`[data-off="${CSS.escape(d.id)}"]`); if (!el) return;
+  if (el.dataset.done) { el.innerHTML = offRows(d, JSON.parse(el.dataset.mb || '[]')); return; } el.dataset.done = 1;
   const links = [], pick = (x, only) => (x.relations || []).forEach(y => { const u = y.url?.resource, n = OFF[y.type]; if (u && n && (!only || only.includes(y.type))) links.push([u, n]); });
   try {
     if (d.rel) pick(await mb('release/' + d.rel, { inc: 'url-rels' }), ['purchase for mail-order']);
@@ -440,40 +445,53 @@ async function loadOfficial(d, root) {
     }
   } catch (e) { log('Webs oficiales: ' + e.message); }
   links.sort((a, b) => ['Tienda oficial', 'Bandcamp del artista', 'Web oficial', 'Compra digital oficial'].indexOf(a[1]) - ['Tienda oficial', 'Bandcamp del artista', 'Web oficial', 'Compra digital oficial'].indexOf(b[1]));
-  el.innerHTML = offRows(d, links);
+  el.dataset.mb = JSON.stringify(links); el.innerHTML = offRows(d, links);
 }
 // Precio en Discogs (la única tienda con API pública): MusicBrainz da el enlace a Discogs del disco; con edición concreta
 // se pide el precio más bajo en euros; sin edición, cuántas copias hay a la venta de todas sus ediciones. Sin envío.
 // Se guarda 12 h para no gastar el límite de Discogs (25 consultas/min sin cuenta).
-const DGC = ls.get('mz_dgc', {});
+const DGC = ls.get('mz_dgc2', {});
 async function dgJson(path) { const r = await fetch('https://api.discogs.com/' + path, { headers: { Accept: 'application/json' } }); if (!r.ok) throw Object.assign(new Error('Discogs ' + r.status), { code: r.status }); return r.json(); }
+const dgFind = (x, kind) => { const u = (x.relations || []).map(y => y.url?.resource || '').find(v => new RegExp('discogs\\.com/(?:[a-z]{2}/)?' + kind + '/').test(v)); const m = u && u.match(new RegExp(kind + '/(\\d+)')); return m ? m[1] : ''; };
+// Enlace a Discogs: en la edición elegida; en el disco (master); y si no, en sus primeras ediciones de MusicBrainz.
 async function dgIds(d) {
-  if (d.dg && (d.dg.rel || d.dg.master || d.dg.t > Date.now() - 7 * 864e5)) return d.dg;
-  const out = { t: Date.now() }, pick = (x, re) => ((x.relations || []).map(y => y.url?.resource || '').find(u => re.test(u)) || '').match(/\/(\d+)/);
-  if (d.rel) { const m = pick(await mb('release/' + d.rel, { inc: 'url-rels' }), /discogs\.com\/release\//); if (m) out.rel = m[1]; }
-  if (!out.rel && d.rg) { const m = pick(await mb('release-group/' + d.rg, { inc: 'url-rels' }), /discogs\.com\/master\//); if (m) out.master = m[1]; }
+  if (d.dg && d.dg.v === 2 && (d.dg.rel || d.dg.master || d.dg.t > Date.now() - 3 * 864e5)) return d.dg;
+  const out = { v: 2, t: Date.now() };
+  if (d.rel) out.rel = dgFind(await mb('release/' + d.rel, { inc: 'url-rels' }), 'release');
+  if (d.rg) out.master = dgFind(await mb('release-group/' + d.rg, { inc: 'url-rels' }), 'master');
+  if (!out.rel && !out.master && d.rg) {
+    const L = ((await mb('release', { 'release-group': d.rg, limit: 25 })).releases || []).sort((a, b) => (a.status === 'Official' ? 0 : 1) - (b.status === 'Official' ? 0 : 1)).slice(0, 4);
+    for (const e of L) { const id = dgFind(await mb('release/' + e.id, { inc: 'url-rels' }), 'release'); if (id) { out.rel = id; out.relOf = [yr(e.date), e.country].filter(Boolean).join(' · '); out.relGuess = true; break; } }
+  }
+  log(`Discogs «${d.title}»: ${out.rel ? 'edición ' + out.rel : ''}${out.rel && out.master ? ' · ' : ''}${out.master ? 'master ' + out.master : ''}${!out.rel && !out.master ? 'MusicBrainz no tiene enlace a Discogs (ni en el disco ni en sus ediciones)' : ''}`);
   d.dg = out; save(); return out;
 }
 const eur = v => (+v).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
 async function dgPrice(d) {
   const c = DGC[d.id]; if (c && c.t > Date.now() - 12 * 36e5 && c.key === (d.rel || d.rg)) return c;
-  const ids = await dgIds(d); let res;
-  if (ids.rel) { const x = await dgJson(`marketplace/stats/${ids.rel}?curr_abbr=EUR`); res = { n: x.num_for_sale || 0, price: x.lowest_price && x.lowest_price.currency === 'EUR' ? x.lowest_price.value : null, url: `https://www.discogs.com/sell/release/${ids.rel}?sort=price%2Casc` }; }
-  else if (ids.master) { const x = await dgJson(`masters/${ids.master}`); res = { n: x.num_for_sale || 0, url: `https://www.discogs.com/sell/list?master_id=${ids.master}&sort=price%2Casc`, all: true }; }
-  else res = { none: true };
-  res.t = Date.now(); res.key = d.rel || d.rg; DGC[d.id] = res; ls.set('mz_dgc', DGC); return res;
+  const ids = await dgIds(d), res = { t: Date.now(), key: d.rel || d.rg };
+  if (!ids.rel && !ids.master) res.none = true;
+  if (ids.rel) {
+    const x = await dgJson(`marketplace/stats/${ids.rel}?curr_abbr=EUR`); res.nRel = x.num_for_sale || 0; res.price = x.lowest_price && x.lowest_price.currency === 'EUR' ? x.lowest_price.value : null; res.url = `https://www.discogs.com/sell/release/${ids.rel}?sort=price%2Casc`; res.guess = ids.relGuess ? ids.relOf || 'otra edición' : '';
+    if (!ids.master) { try { const y = await dgJson(`releases/${ids.rel}`); if (y.master_id) { ids.master = String(y.master_id); d.dg = ids; save(); } } catch (e) {} }
+  }
+  if (ids.master) { try { const x = await dgJson(`masters/${ids.master}`); res.n = x.num_for_sale || 0; res.url = `https://www.discogs.com/sell/list?master_id=${ids.master}&sort=price%2Casc`; res.all = true; } catch (e) { if (!ids.rel) throw e; } }
+  if (res.n == null) res.n = res.nRel || 0;
+  DGC[d.id] = res; ls.set('mz_dgc2', DGC); return res;
 }
 async function loadPrice(d, root) {
   const a = root.querySelector(`[data-dg="${CSS.escape(d.id)}"]`); if (!a || !P.dgPrice || a.dataset.done) return; a.dataset.done = 1;
   const sd = a.querySelector('.sd');
-  if (!d.rg && !d.rel) { sd.textContent = 'Sin datos de MusicBrainz para el precio'; return; }
+  if (!d.rg && !d.rel) { sd.textContent = 'Disco añadido a mano: abre Discogs para buscarlo'; return; }
   try {
     const p = await dgPrice(d);
-    if (p.none) { sd.textContent = 'Este disco no está enlazado con Discogs (enlace a su buscador)'; return; }
+    if (p.none) { sd.textContent = 'MusicBrainz no lo enlaza con Discogs: abre su buscador'; return; }
     a.href = p.url;
-    if (!p.n) { sd.textContent = 'Ahora mismo nadie lo vende'; a.classList.add('off'); return; }
-    sd.innerHTML = p.price != null ? `<b class="pr">Desde ${esc(eur(p.price))}</b> · ${plural(p.n, 'a la venta', 'a la venta')} · sin envío` : `<b class="pr">${plural(p.n, 'copia', 'copias')} a la venta</b>${p.all ? ' entre todas sus ediciones' : ''} · ver precios`;
-  } catch (e) { log('Precio Discogs: ' + e.message); sd.textContent = navigator.onLine ? 'No se pudo consultar el precio' : 'Sin conexión'; }
+    if (!p.n && !p.nRel) { sd.textContent = 'Ahora mismo nadie lo vende en Discogs'; a.classList.add('off'); return; }
+    const pr = p.price != null ? `<b class="pr">Desde ${esc(eur(p.price))}</b>${p.guess ? ` en la edición ${esc(p.guess)}` : ''}` : '';
+    const cnt = p.all ? `${plural(p.n, 'copia', 'copias')} a la venta entre todas sus ediciones` : `${plural(p.n, 'a la venta', 'a la venta')}`;
+    sd.innerHTML = pr ? `${pr} · ${cnt} · sin envío` : `<b class="pr">${cnt}</b> · toca para ver precios`;
+  } catch (e) { log('Precio Discogs: ' + e.message + (e.code ? '' : ' (¿bloqueado por el navegador?)')); sd.textContent = navigator.onLine ? 'No se pudo consultar el precio (mira Ajustes → Avanzado → Registro)' : 'Sin conexión'; }
 }
 
 /* ---------- Navegación, capas y Atrás del móvil ---------- */
@@ -812,7 +830,7 @@ async function pickEdition(r, existingId) {
    <div class="list">${existingId ? '' : `<button class="row" data-ed=""><div class="m"><b>No sé / da igual</b><small>Se guarda el disco sin edición concreta</small></div></button>`}${rels.map((e, i) => `<button class="row" data-ed="${i}">${cv(e)}<div class="m"><b>${esc(e.fmtL || 'Formato desconocido')}${e.country ? ' · ' + esc(e.country) : ''}</b><small>${esc([e.relDate, e.label, e.catno].filter(Boolean).join(' · ') || 'Sin fecha ni sello')}</small>${e.barcode ? `<small>Código ${esc(e.barcode)}</small>` : ''}</div></button>`).join('')}</div>`;
   b.querySelectorAll('[data-ed]').forEach(x => x.onclick = async () => {
     const e = x.dataset.ed === '' ? null : rels[+x.dataset.ed];
-    if (existingId) { const d = byId(existingId); delete d.dg; Object.assign(d, { rel: e.rel, relDate: e.relDate, country: e.country, barcode: e.barcode, label: e.label, catno: e.catno, format: e.format }); await save(); openDisc(d.id); toast('Edición actualizada'); }
+    if (existingId) { const d = byId(existingId); delete d.dg; delete DGC[d.id]; Object.assign(d, { rel: e.rel, relDate: e.relDate, country: e.country, barcode: e.barcode, label: e.label, catno: e.catno, format: e.format }); await save(); openDisc(d.id); toast('Edición actualizada'); }
     else { closeSheet(); await addDisc(e || r, 'tengo'); }
   });
 }
@@ -1013,7 +1031,8 @@ function tabAv() {
   })();
 }
 const CHANGES = [
-  [VER, ['Carátula propia: desde la ficha de cualquier disco o al añadirlo a mano, con foto o desde la galería', 'Webs oficiales del artista arriba de las tiendas: web oficial, Bandcamp y tienda oficial según MusicBrainz, y la tienda de esa edición si la tiene', 'Puedes añadir tú la web de compra de un artista; vale para todos sus discos y entra en la copia', 'Discogs sale atenuado cuando nadie vende el disco']],
+  [VER, ['La web de compra que añades vale para todos los discos del artista (también los unidos), y se ve al momento en todos', 'Precio de Discogs: si el disco no tiene el enlace, se busca en sus ediciones de MusicBrainz; el registro de actividad dice qué encontró en cada disco']],
+  ['2026-12-03-9', ['Carátula propia: desde la ficha de cualquier disco o al añadirlo a mano, con foto o desde la galería', 'Webs oficiales del artista arriba de las tiendas: web oficial, Bandcamp y tienda oficial según MusicBrainz, y la tienda de esa edición si la tiene', 'Puedes añadir tú la web de compra de un artista; vale para todos sus discos y entra en la copia', 'Discogs sale atenuado cuando nadie vende el disco']],
   ['2026-12-03-8', ['Tiendas en lista, una por fila, en vez de globos', 'Precio de Discogs en su fila: el más bajo a la venta (sin envío) y cuántas copias hay; tocando, sus ofertas ordenadas por precio', 'Quitada Casa del Libro (no vende música)', 'La lista de discos sin género solo cuenta los que tienes, no los deseados']],
   ['2026-12-03-7', ['Ajustes → Colección → Géneros enseña qué discos no tienen género; tocando uno se abre su ficha para ponérselo']],
   ['2026-12-03-6', ['Género con desplegable (lista en español) y opción de ponerlo de una vez a todos los discos del mismo artista', 'Etiquetas en un desplegable: tocas para marcar o quitar, y puedes crear nuevas', 'Género automático más completo: si el disco no lo tiene en MusicBrainz, se toma del artista', 'Ajustes → Colección: buscar de golpe los géneros que faltan']],
@@ -1083,11 +1102,11 @@ document.addEventListener('click', async e => {
     let u = await ask({ title: `Web de compra de ${artOf(d)}`, text: 'Pega la dirección de su tienda o web oficial. Se guardará para todos sus discos.', ok: 'Guardar', input: 1, value: 'https://' });
     if (!u || u === 'https://') return; if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
     try { u = new URL(u).href; } catch (e) { return toast('Esa dirección no es válida'); }
-    const k = norm(artOf(d)); webs[k] = [...new Set([...(webs[k] || []), u])]; await saveW();
-    document.querySelectorAll(`[data-off="${CSS.escape(d.id)}"]`).forEach(el => { el.innerHTML = offRows(d, (AWC[d.artistId]?.l) || []); });
-    return toast('Web guardada');
+    webKeys(d).forEach(k => { webs[k] = [...new Set([...(webs[k] || []), u])]; }); await saveW(); refreshOff();
+    const n = discos.filter(x => websOf(x).includes(u)).length;
+    return toast(n > 1 ? `Web guardada para los ${n} discos de ${artOf(d)}` : 'Web guardada');
   }
-  if (D.wdel) { const d = byId(D.wd); if (!d) return; const k = norm(artOf(d)), u = D.wdel; webs[k] = (webs[k] || []).filter(x => x !== u); if (!webs[k].length) delete webs[k]; await saveW(); document.querySelectorAll(`[data-off="${CSS.escape(d.id)}"]`).forEach(el => { el.innerHTML = offRows(d, (AWC[d.artistId]?.l) || []); }); undo('Web quitada', async () => { webs[k] = [...(webs[k] || []), u]; await saveW(); document.querySelectorAll(`[data-off="${CSS.escape(d.id)}"]`).forEach(el => { el.innerHTML = offRows(d, (AWC[d.artistId]?.l) || []); }); }); return; }
+  if (D.wdel) { const d = byId(D.wd); if (!d) return; const u = D.wdel, old = JSON.parse(JSON.stringify(webs)); for (const k in webs) { webs[k] = webs[k].filter(x => x !== u); if (!webs[k].length) delete webs[k]; } await saveW(); refreshOff(); undo('Web quitada', async () => { webs = old; await saveW(); refreshOff(); }); return; }
   if (t.id === 'gfill') {
     const L = have().filter(d => !d.genero && (d.rg || d.artistId)); let i = 0, ok2 = 0; t.disabled = true;
     for (const d of L) { i++; if ($('#gfill')) $('#gfill').textContent = `Buscando ${i} de ${L.length}…`; if (await autoGenre(d)) ok2++; }
