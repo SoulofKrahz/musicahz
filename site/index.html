@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Musicahz">
+<title>Musicahz — Tu colección de discos</title>
+<meta name="description" content="Tu colección física de discos: consulta, marca y clasifica, con datos de MusicBrainz.">
+<meta name="author" content="Krahz">
+<meta name="theme-color" content="#3f37c9">
+<script>window.mzAcc=function(h,s){
+ var C=function(h,s,l){s=Math.max(0,Math.min(1,s));l=l/100;var a=s*Math.min(l,1-l),f=function(n){var k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]};
+ var hx=function(r){return'#'+r.map(function(v){return('0'+Math.round(v*255).toString(16)).slice(-2)}).join('')};
+ var Lm=function(r){var q=r.map(function(v){return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*q[0]+.7152*q[1]+.0722*q[2]};
+ var cr=function(a,b){var x=Lm(a),y=Lm(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+ var N=function(x){return[parseInt(x.slice(1,3),16)/255,parseInt(x.slice(3,5),16)/255,parseInt(x.slice(5,7),16)/255]};
+ var bg=N('#f4f6fa'),l=34;while(l>10&&cr(C(h,s,l),[1,1,1])<5.6)l--;var em=C(h,s,l);
+ var l2=Math.min(l+7,42);while(l2>l&&cr(C(h,s,l2),bg)<3.2)l2--;var e2=C(h,s,l2),tint=C(h,.55*s,94);
+ var cdD=N('#152033'),ld=58;while(ld<90&&cr(C(h,s*.75,ld),cdD)<6.5)ld++;var emD=C(h,s*.75,ld),e2D=C(h,s*.8,Math.max(ld-12,36)),onD=C(h,.6,6);
+ return{fav:hx(e2),css:'html:root{--em:'+hx(em)+';--em2:'+hx(e2)+';--tint:'+hx(tint)+';--onem:#fff}html[data-theme=dark]{--em:'+hx(emD)+';--em2:'+hx(e2D)+';--tint:hsla('+Math.round(h)+','+Math.round(s*80)+'%,48%,.14);--onem:'+hx(onD)+'}',bar:hx(em)}};
+window.mzApply=function(h,s){var st=document.getElementById('acs');if(h==null||isNaN(h)){if(st)st.remove();return null}var a=mzAcc(+h,s==null?.85:+s);if(!st){st=document.createElement('style');st.id='acs';document.head.appendChild(st)}st.textContent=a.css;return a};
+// Icono instalado (como Noticiahz): toma el color que tengas AL INSTALAR y luego queda congelado. Cookie mz_ic = color
+// del icono; mz_icl = congelado (la app está instalada). _worker.js sirve en manifest.webmanifest el de ese color.
+window.mzIco=function(h,s){if(h==null||isNaN(h))return'';h=+h;s=s==null?.85:+s;if(s<.3)return'grafito';var P=[['',243],['esmeralda',158],['turquesa',185],['azul',214],['violeta',272],['rosa',328],['coral',6],['naranja',27],['ambar',42]],b=P[0],d=1e9;P.forEach(function(x){var e=Math.abs(h-x[1])%360;e=Math.min(e,360-e);if(e<d){d=e;b=x}});return b[0]};
+window.mzCk=function(k,v){try{document.cookie=k+'='+v+';path=/;max-age='+(v===''?0:31536000)+';SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}};
+window.mzLocked=function(){return /(^|;\s*)mz_icl=1/.test(document.cookie)};
+window.mzInApp=function(){try{return matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}};
+// Chrome lee el manifest al cargar y no vuelve a pedirlo: al cambiar el color se reinserta el <link> para que lo relea con la cookie nueva
+window.mzRelink=function(){try{var m=document.querySelector('link[rel=manifest]');if(m)m.parentNode.replaceChild(m.cloneNode(),m)}catch(e){}};
+window.mzMan=function(h,s){if(mzInApp()){if(!mzLocked())mzCk('mz_icl','1');return}if(mzLocked())return;var k=mzIco(h,s)||'',o=(document.cookie.match(/(?:^|;\s*)mz_ic=([a-z]*)/)||[])[1]||'';mzCk('mz_ic',k);var a=document.querySelector('link[rel=apple-touch-icon]');if(a)a.href=k?'ic/'+k+'-apple.png':'apple-touch-icon.png';if(k!==o&&document.readyState!=='loading')mzRelink()};
+addEventListener('beforeinstallprompt',function(){if(mzLocked()){mzCk('mz_icl','');try{var q=JSON.parse(localStorage.getItem('mz_pf'))||{};mzMan(q.ah,q.as)}catch(e){}}});
+addEventListener('appinstalled',function(){mzCk('mz_icl','1')});
+window.mzUnlock=function(){mzCk('mz_icl','');try{var q=JSON.parse(localStorage.getItem('mz_pf'))||{};mzMan(q.ah,q.as)}catch(e){}};
+try{var p=JSON.parse(localStorage.getItem('mz_pf')||'{}'),t=p.theme||'auto',r=document.documentElement;r.dataset.theme=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;mzApply(p.ah,p.as);r.style.setProperty('--fs',p.fs||.9);if(p.rm)r.classList.add('rm');mzMan(p.ah,p.as)}catch(e){}
+if(!mzInApp()&&mzLocked()&&navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(l){if(!l||!l.length)mzUnlock()}).catch(function(){});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500..700&display=swap" rel="stylesheet">
+<style>
+/* Musicahz — mismo lenguaje visual que Noticiahz: tinta navy, Inter + Newsreader, tarjetas, Ajustes en ventana con pestañas */
+:root{--bg:#f4f6fa;--card:#fff;--bd:#e1e6ee;--tx:#101827;--mu:#5a6578;--em:#3f37c9;--em2:#4f46e5;--tint:#ecebfd;--onem:#fff;--lg:#22395a;--ok:#047857;--bad:#d23c41;--gold:#b7791f;--sh:0 1px 2px #0f172a0d,0 14px 32px -22px #0f172a66;--r:16px;color-scheme:light}
+[data-theme=dark]{--bg:#0d1523;--card:#152033;--bd:#243249;--tx:#e8eef7;--mu:#98a8bd;--em:#a5b4fc;--em2:#818cf8;--tint:#818cf826;--onem:#0b0b2a;--lg:#a9bfdc;--ok:#3ddc9a;--bad:#ff8a80;--gold:#f5c35c;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}a{color:var(--em)}
+:focus-visible{outline:2px solid var(--em2);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:24px;font:16px sans-serif">Musicahz necesita JavaScript para funcionar.</p></noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6.5a5.5 5.5 0 0 0-5.5 5.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.6 1.6 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9-9.5C2 6.9 4.4 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 2.9 0 5.3 2.4 4.3 6C19.5 15.4 12 20 12 20z"/></symbol>
+<symbol id="i-ear" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-bar" viewBox="0 0 24 24"><path d="M4 5v14M7 5v14M11 5v14M14 5v14M18 5v14M20 5v14"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6.3"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-ul" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+<symbol id="i-r" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+<symbol id="i-t" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol>
+<symbol id="logo-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="var(--em2)"/><circle cx="32" cy="32" r="21" fill="#0b1020"/><circle cx="32" cy="32" r="15.5" fill="none" stroke="#ffffff2e" stroke-width="1.6"/><circle cx="32" cy="32" r="10" fill="none" stroke="#ffffff22" stroke-width="1.6"/><circle cx="32" cy="32" r="6" fill="#fff"/><circle cx="32" cy="32" r="1.8" fill="#0b1020"/></symbol>
+</defs></svg>
+
+<style>
+header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border-bottom:1px solid color-mix(in srgb,var(--bd) 60%,transparent)}
+.bar{display:flex;align-items:center;gap:10px;height:64px}
+.logo{display:flex;align-items:center;gap:8px;margin-right:auto;text-decoration:none}
+.lgi{width:32px;height:32px;flex:none}
+.lw{font:600 25px/1 Inter,system-ui,sans-serif;letter-spacing:-.035em;color:var(--lg)}.lw em{font-style:normal;color:var(--em2)}
+.lp{width:40px;height:22px;fill:none;stroke:var(--em2);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px;flex:none}
+.topnav{display:flex;gap:2px;margin-right:6px}
+.topnav a{display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mu);text-decoration:none;white-space:nowrap}
+.topnav a.on{color:var(--em);background:var(--tint)}
+.ib{width:40px;height:40px;border-radius:10px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;color:var(--mu);flex:none}
+.ib.on{color:var(--em);border-color:var(--em2)}
+.ib.nb{border:0;background:none}
+.bb{display:none}
+</style>
+<header><div class="wrap bar">
+ <a class="logo" href="#coleccion" aria-label="Musicahz, inicio"><svg class="lgi" aria-hidden="true"><use href="#logo-mark"/></svg><span class="lw">musica<em>hz</em></span><svg class="lp" viewBox="0 0 44 24" aria-hidden="true"><path d="M1 13H13L17 2L23 21L27 8L30 13H43"/></svg></a>
+ <nav class="topnav" id="topnav" aria-label="Secciones"></nav>
+ <button class="ib" id="th" title="Cambiar tema" aria-label="Cambiar tema"><svg class="i"><use href="#i-moon"/></svg></button>
+ <button class="ib" id="st" title="Ajustes" aria-label="Ajustes"><svg class="i"><use href="#i-cog"/></svg></button>
+</div></header>
+
+<style>
+#app,.sh-b,.mc{zoom:var(--fs,.9)}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:22px 0 14px;flex-wrap:wrap}
+.vh h1{font:600 30px/1.1 Newsreader,Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+.vh p{color:var(--mu);font-size:13.5px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--em);color:var(--onem);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap;min-height:44px}
+.btn:disabled{opacity:.45;pointer-events:none}.btn.o{background:none;color:var(--em);border:1px solid var(--em2)}.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}.btn.d{background:none;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 55%,transparent)}.btn.dd{background:var(--bad);color:#fff}
+.btn.sm{padding:6px 11px;min-height:36px;font-size:13px;border-radius:10px}.btn.w{width:100%}.btn svg{width:17px;height:17px}
+.brow{display:flex;gap:8px;flex-wrap:wrap}.brow>.btn{flex:1 1 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px}
+.sec h2{font:600 13px Inter,sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin:0 2px 10px}
+.seg{display:flex;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:3px;gap:2px}
+.seg button{flex:1 1 auto;padding:9px 10px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--mu);white-space:nowrap;min-height:40px}
+.seg button.on{background:var(--card);color:var(--em);box-shadow:0 0 0 1px var(--bd)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mu);font-size:13px;font-weight:600;white-space:nowrap;flex:none;min-height:36px}
+.chip svg{width:14px;height:14px}.chip.on{background:var(--tint);color:var(--em);border-color:transparent}
+.tag{display:inline-flex;padding:3px 9px;border-radius:99px;background:var(--tint);color:var(--em);font-size:12px;font-weight:600}
+.fld{display:flex;flex-direction:column;gap:5px}.fld>span{font-size:12px;font-weight:600;color:var(--mu)}
+.fld input,.fld select,.fld textarea,.sbox input,.tsel{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);font-size:16px}
+.fld textarea{resize:vertical;min-height:72px}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.sbox input:focus{outline:2px solid var(--em2);outline-offset:0;border-color:transparent}
+.fld small{font-size:11.5px;color:var(--mu)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form .full{grid-column:1/-1}
+.sbox{position:relative}.sbox svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mu)}.sbox input{padding-left:38px;background:var(--card)}
+.tools{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.trow .sbox{flex:1 1 260px}
+.trow.nw{flex-wrap:nowrap}.tsel{flex:1 1 0;width:auto;background:var(--card);font-size:14px;min-height:44px;padding:10px}
+.empty{text-align:center;padding:40px 20px;color:var(--mu)}
+.empty h3{font:600 22px Newsreader,serif;color:var(--tx);margin-bottom:6px}.empty .btn{margin-top:14px}
+.muted{color:var(--mu);font-size:13px}
+.lnk{color:var(--em);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.azb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);margin-bottom:16px;font-size:14px}
+.azb>span{flex:1 1 220px}.azb button{color:var(--mu);font-weight:600;padding:6px 8px}.azb button:first-of-type{color:var(--em)}
+</style>
+<main class="wrap" id="app" style="padding-bottom:40px"><p class="muted" style="padding:30px 0">Cargando tu colección…</p></main>
+
+<style>
+.cv{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#fff;font:600 26px/1 Newsreader,serif;background:radial-gradient(circle at 50% 50%,#0000 0 17%,#ffffff14 17.5% 18.5%,#0000 19% 30%,#ffffff10 30.5% 31.5%,#0000 32%),linear-gradient(145deg,hsl(var(--h) 45% 34%),hsl(calc(var(--h) + 40) 50% 16%));flex:none}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv span{position:relative;text-shadow:0 1px 6px #0006}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.it{text-align:left;display:flex;flex-direction:column;gap:7px;color:var(--tx)}
+.it .cv{box-shadow:var(--sh);border:1px solid var(--bd)}
+.it b{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it small{color:var(--mu);font-size:12.5px;line-height:1.3;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badges{position:absolute;top:6px;right:6px;display:flex;gap:4px;z-index:1}
+.badges i{width:24px;height:24px;border-radius:99px;background:#0b0f1acc;display:grid;place-items:center;color:#fff;font:600 11px/24px Inter,sans-serif;font-style:normal}
+.badges i svg{width:13px;height:13px}.badges .f{color:#ff8fa3}.badges .n{width:auto;padding:0 7px}
+.list{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--bd);width:100%;text-align:left;color:var(--tx)}
+.row:first-child{border-top:0}
+.row .cv{width:52px;height:52px;border-radius:8px;font-size:16px}
+.rb{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;color:var(--tx)}
+.row .m{flex:1;min-width:0}.row .m b{display:block;font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .m small{display:block;color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .r{flex:none;display:flex;gap:6px;align-items:center}
+.wr{flex-wrap:wrap}.wr .shops{flex-basis:100%;padding-left:64px}
+.shops{display:flex;gap:6px;flex-wrap:wrap}
+.shop{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:12.5px;font-weight:600;text-decoration:none;min-height:34px}
+.shop svg{width:13px;height:13px;color:var(--mu)}
+.own{font-size:12px;font-weight:600;color:var(--ok);display:inline-flex;align-items:center;gap:3px}.own svg{width:14px;height:14px}
+.grp{font:600 20px Newsreader,serif;margin:22px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}.grp small{font:500 13px Inter,sans-serif;color:var(--mu)}
+.grp:first-child{margin-top:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;box-shadow:var(--sh)}
+.kpi .l{font-size:12px;color:var(--mu);font-weight:600}.kpi .v{font:600 30px/1.15 Newsreader,Georgia,serif;letter-spacing:-.02em;white-space:nowrap}.kpi .s{font-size:12px;color:var(--mu)}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.6em;gap:6px 10px;align-items:center;font-size:13.5px}
+.hb .t{height:12px;border-radius:6px;background:var(--bg)}.hb .t i{display:block;height:100%;border-radius:6px;background:var(--em2)}
+.hb span:nth-child(3n+1){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums;color:var(--mu)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+</style>
+
+<style>
+/* Ficha, ventanas, avisos */
+.ov{position:fixed;inset:0;background:#0007;z-index:40}
+.sheet{position:fixed;z-index:41;background:var(--card);border:1px solid var(--bd);display:flex;flex-direction:column;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 32px));max-height:88dvh;border-radius:22px;box-shadow:0 30px 60px -20px #0008;overscroll-behavior:contain;animation:popin .18s ease-out}
+.sh-h{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 20px;border-bottom:1px solid var(--bd)}
+.sh-h h3{flex:1;font:600 21px/1.2 Newsreader,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-b{padding:16px 20px 22px;overflow-y:auto}
+.dt{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;margin-bottom:16px}
+.dt h4{font:600 24px/1.15 Newsreader,serif;margin-bottom:4px}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:13.5px;margin-top:8px}.meta dt{color:var(--mu)}.meta dd{overflow-wrap:anywhere}
+.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.mk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--bd);border-radius:14px;font-size:12.5px;font-weight:600;color:var(--mu);min-height:62px}
+.mk svg{width:20px;height:20px}.mk.on{background:var(--tint);color:var(--em);border-color:transparent}
+.stars{display:flex;gap:2px}.stars button{width:40px;height:40px;display:grid;place-items:center;color:var(--bd)}.stars button.on{color:var(--gold)}.stars svg{width:24px;height:24px}.stars button.on svg{fill:currentColor}
+.buy{background:var(--tint);border-radius:14px;padding:12px 14px;margin-bottom:14px}.buy b{display:flex;gap:6px;align-items:center;color:var(--em);font-size:14px;margin-bottom:8px}.buy .shop{background:var(--card)}
+.trk{list-style:none;padding:0;font-size:14px}.trk li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--bd)}.trk li span:first-child{color:var(--mu);width:2.2em;flex:none;text-align:right}.trk li span:nth-child(2){flex:1}.trk li span:last-child{color:var(--mu);font-variant-numeric:tabular-nums}
+.scan{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;margin:12px 0}.scan video{width:100%;height:100%;object-fit:cover}.scan::after{content:"";position:absolute;left:12%;right:12%;top:46%;height:2px;background:#f43f5e;box-shadow:0 0 12px #f43f5e}
+/* Ajustes (como Noticiahz) */
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;grid-template-columns:minmax(0,1fr);padding:16px}.modal.show{display:grid}
+.modal .ov{z-index:1}
+.mb{background:var(--card);border:1px solid var(--bd);border-radius:16px;width:min(660px,100%);max-height:88vh;display:flex;flex-direction:column;position:relative;z-index:2;animation:popin2 .18s ease-out}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd)}
+.mht{display:flex;align-items:center;gap:12px;min-width:0}.mhi{width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--em);display:grid;place-items:center;flex:none}
+.mh h2{font:600 21px/1.1 Newsreader,serif}.mh small{color:var(--mu);font-size:12.5px}
+.mt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--bd);padding:0 8px;flex:none}
+.mt button{padding:12px 4px;color:var(--mu);border-bottom:2px solid transparent;font-weight:600;font-size:13.5px;line-height:1.15;min-height:48px}
+.mt button.on{color:var(--em);border-color:var(--em2)}
+.mc{background:var(--bg);border-radius:0 0 16px 16px;padding:16px;overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.set{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.set h3{font:600 15px Inter,sans-serif}.set>p{font-size:13px;color:var(--mu);margin:2px 0 12px}.set>p:last-child{margin-bottom:0}
+.gc{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:0 14px}
+.gc .row{padding:12px 0;gap:10px}.gc .row>div{flex:1;min-width:0}.gc .row b{display:block;font-weight:600;font-size:14.5px}.gc .row small{display:block;color:var(--mu);font-size:12.5px;white-space:normal}
+.sw{position:relative;width:44px;height:26px;flex:none}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--bd);transition:background .2s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.sw input:checked+span{background:var(--em2)}.sw input:checked+span::after{transform:translateX(18px)}.sw input:focus-visible+span{outline:2px solid var(--em2);outline-offset:2px}
+.lrs{margin-top:4px}
+.lr{display:flex;align-items:center;gap:12px;width:100%;padding:13px 0;border-top:1px solid var(--bd);text-align:left;cursor:pointer;color:var(--tx)}
+.lrs .lr:first-child{border-top:0}.lr svg{color:var(--em)}.lr div{min-width:0;flex:1}.lr b{display:block;font-size:14.5px;font-weight:600}.lr small{color:var(--mu);font-size:12.5px}
+.lr.dg svg,.lr.dg b{color:var(--bad)}
+.sws{display:flex;flex-wrap:wrap;gap:12px}
+.swc{width:40px;height:40px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--bd);flex:none}.swc.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--em2)}
+.cpick{width:46px;height:38px;border:1px solid var(--bd);border-radius:10px;background:none;padding:2px;flex:none}
+.abt{text-align:center;margin:22px 0 6px;display:flex;flex-direction:column;gap:3px;align-items:center}
+.abt .logo{margin:0 0 6px}.abt>span{font-size:13px;color:var(--mu)}.abt strong{color:var(--em);font-weight:700;letter-spacing:.02em}.abt .muted{font-size:12px}
+.abt .lnk{margin-top:6px;font-size:13.5px}
+.lgl{font-size:12.5px;color:var(--mu);max-height:240px;overflow-y:auto;margin:8px 0}.lgl div{padding:5px 0;border-top:1px solid var(--bd)}
+.nvl{margin:0 0 6px;padding-left:18px;font-size:13.5px;line-height:1.45}.nvl li{margin:4px 0}
+.chgl{max-height:55dvh;overflow-y:auto;margin:0 0 14px}.chgl section{padding:10px 0;border-bottom:1px solid var(--bd)}.chgl section:last-child{border-bottom:0}
+.chgl h4{margin:0 0 6px;font:600 14px Inter,sans-serif}.chgl h4 small{color:var(--em);font-weight:600}.chgl ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.45}.chgl li{margin:3px 0}
+.askd{position:fixed;z-index:71;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;box-shadow:0 24px 60px -20px #0009;animation:popin .16s ease-out}
+.askd h3{font:600 20px/1.2 Newsreader,serif;margin-bottom:8px}.askd p{white-space:pre-line;color:var(--mu);font-size:14.5px;line-height:1.5;margin:0 0 18px}
+.aski{width:100%;margin:0 0 14px;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);font-size:16px}
+.askb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.askb .btn{min-width:110px}
+.askov{position:fixed;inset:0;background:#0007;z-index:70}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);visibility:hidden;max-width:calc(100vw - 32px);text-align:center;background:var(--em);color:var(--onem);padding:10px 18px;border-radius:12px;font-weight:600;z-index:72;transition:transform .25s}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;border-radius:99px;background:#17191c;color:#fff;font-size:13.5px;font-weight:500;box-shadow:0 8px 24px -8px #0008;max-width:calc(100vw - 32px);animation:rise .22s}
+.undo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.undo button{color:#fff;text-decoration:underline;font-weight:600;padding:6px 12px;border-radius:99px;flex:none}
+.upd{position:fixed;z-index:58;left:16px;right:16px;max-width:520px;margin:0 auto;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px 12px;padding:12px 10px 12px 12px;background:var(--card);border:1px solid color-mix(in srgb,var(--em) 35%,var(--bd));border-radius:18px;box-shadow:0 18px 40px -18px #0009,0 2px 6px -2px #0002;animation:updin .32s cubic-bezier(.2,.8,.2,1)}
+.upi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--em)}
+.upt{display:flex;flex-direction:column;line-height:1.25}.upt b{font-size:15px}.upt small{font-size:12.5px;color:var(--mu);margin-top:3px}.upt .nw{white-space:nowrap;font-weight:600;color:var(--tx)}
+.upd .btn{grid-column:1/-1}.upd .btn.spin svg{animation:sp 1s linear infinite}
+@keyframes popin{from{opacity:0;transform:translate(-50%,-46%)}}@keyframes popin2{from{opacity:0;transform:scale(.98)}}@keyframes rise{from{opacity:0;transform:translate(-50%,14px)}}@keyframes updin{from{opacity:0;transform:translateY(18px) scale(.98)}}@keyframes sp{to{transform:rotate(360deg)}}@keyframes sheet{from{transform:translateY(30px);opacity:0}}
+@media(max-width:760px){
+ .wrap{padding:0 16px}.bar{height:58px}.lw{font-size:22px}.lgi{width:28px;height:28px}.topnav,#st{display:none}.vh h1{font-size:26px}
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .bb{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:18;background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--bd);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ .bb a,.bb button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:12px;font-size:11px;font-weight:600;color:var(--mu);text-decoration:none}.bb .on{color:var(--em)}.bb svg{width:22px;height:22px}
+ .toast,.undo,.upd{bottom:calc(78px + env(safe-area-inset-bottom))}
+ .sheet{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:92dvh;border-radius:24px 24px 0 0;border-bottom:0;animation:sheet .22s cubic-bezier(.2,.8,.2,1)}
+ .modal{place-items:end center;padding:0}.mb{width:100%;height:92dvh;max-height:none;border-radius:18px 18px 0 0;border-bottom:0;animation:sheet .22s cubic-bezier(.2,.8,.2,1)}
+ .mh{padding:20px 16px 12px}.mt{padding:0 2px}.mt button{font-size:12.5px;padding:10px 2px}.mc{padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px 12px}
+ .form{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px){.dt{grid-template-columns:110px minmax(0,1fr);gap:12px}.dt h4{font-size:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wr .shops{padding-left:0}}
+</style>
+<nav class="bb" id="bb" aria-label="Secciones"></nav>
+<div class="modal" id="md"></div>
+<div id="modal"></div>
+<div id="askw"></div>
+<div class="undo" id="undo" hidden><span></span><button>Deshacer</button></div>
+<div class="upd" id="vnb" hidden role="status" aria-live="polite"><span class="upi"><svg class="i"><use href="#i-r"/></svg></span><div class="upt"><b>Hay una versión nueva</b><small id="vnv">Tarda un segundo y no pierdes nada.</small></div><button class="ib nb" id="vnx" aria-label="Ahora no"><svg class="i"><use href="#i-x"/></svg></button><button class="btn" id="vng"><svg class="i"><use href="#i-r"/></svg>Actualizar ahora</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const VER = '2026-12-03-2';
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const credit = ac => (ac || []).map(a => (a.name || a.artist?.name || '') + (a.joinphrase || '')).join('') || 'Artista desconocido';
+const yr = d => (d || '').slice(0, 4);
+const mmss = ms => ms ? `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}` : '';
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`; };
+const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const FORMATS = ['CD', 'Vinilo', 'Casete', 'Digital', 'Otro'];
+const CONDS = ['', 'Precintado', 'Como nuevo', 'Muy bueno', 'Bueno', 'Usado', 'Dañado'];
+const TYPES = { Album: 'Álbum', EP: 'EP', Single: 'Single', Other: 'Otro', Broadcast: 'Emisión' };
+const SEC = { Compilation: 'Recopilatorio', 'Mixtape/Street': 'Mixtape', Live: 'Directo', Remix: 'Remixes', Soundtrack: 'BSO', 'DJ-mix': 'DJ mix', Demo: 'Maqueta' };
+const typeLabel = (p, s) => [TYPES[p] || p, ...(s || []).map(x => SEC[x] || x)].filter(Boolean).join(' · ');
+const mapFormat = f => { f = norm(f); if (!f) return P.defFormat; if (f.includes('vinyl') || f.includes('"')) return 'Vinilo'; if (f.includes('cassette')) return 'Casete'; if (f.includes('digital')) return 'Digital'; if (f.includes('cd')) return 'CD'; return 'Otro'; };
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800); };
+const LG = ls.get('mz_lg', []);
+const log = m => { LG.unshift({ t: Date.now(), m: String(m) }); LG.length = Math.min(LG.length, 60); ls.set('mz_lg', LG); };
+
+/* ---------- Preferencias ---------- */
+const SHOPS = [
+  ['discogs', 'Discogs', 'Tiendas y particulares de todo el mundo', q => `https://www.discogs.com/search/?q=${q}&type=release`],
+  ['todocoleccion', 'Todocoleccion', 'Segunda mano y coleccionismo en España', q => `https://www.todocoleccion.net/buscador?bu=${q}`],
+  ['wallapop', 'Wallapop', 'Segunda mano cerca de ti', q => `https://es.wallapop.com/app/search?keywords=${q}`],
+  ['ebay', 'eBay', 'Nuevo y usado, subastas', q => `https://www.ebay.es/sch/i.html?_nkw=${q}`],
+  ['amazon', 'Amazon', 'Ediciones nuevas', q => `https://www.amazon.es/s?k=${q}&i=popular`],
+  ['bandcamp', 'Bandcamp', 'Directo del artista: CD, vinilo y casete', q => `https://bandcamp.com/search?q=${q}`],
+];
+const DEF = { fsv: 2, theme: 'auto', ah: null, as: null, fs: .9, rm: false, layout: 'grid', group: true, start: 'coleccion', defFormat: 'CD', autoTags: true, askEd: true, shops: { discogs: true, todocoleccion: true, wallapop: true, ebay: true, amazon: true, bandcamp: false }, shopFmt: true, bkRemind: true };
+let P = { ...DEF, ...ls.get('mz_pf', {}) }; P.shops = { ...DEF.shops, ...(P.shops || {}) };
+if (P.fsv !== 2) { P.fs = { 0.9: .9, 1: .9, 1.12: 1, 1.25: 1.12 }[P.fs] || .9; P.fsv = 2; ls.set('mz_pf', P); } // escala nueva: el antiguo «Pequeño» es el «Normal»
+const PRE = [['Índigo', null, null], ['Esmeralda', 158, .9], ['Turquesa', 185, .85], ['Azul', 214, .9], ['Violeta', 272, .7], ['Rosa', 328, .75], ['Coral', 6, .85], ['Naranja', 27, .95], ['Ámbar', 42, .95], ['Grafito', 215, .12]];
+const swHex = (h, s) => { if (h == null) return '#4f46e5'; s = s * .8; const l = .4, a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return '#' + [f(0), f(8), f(4)].map(v => ('0' + Math.round(v * 255).toString(16)).slice(-2)).join(''); };
+const hexHS = x => { const r = parseInt(x.slice(1, 3), 16) / 255, g = parseInt(x.slice(3, 5), 16) / 255, b = parseInt(x.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2; let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = Math.round(h * 60); if (h < 0) h += 360; } return [h, Math.max(.1, Math.min(.95, +(d ? d / (1 - Math.abs(2 * l - 1)) : 0).toFixed(2)))]; };
+const preIdx = () => P.ah == null ? 0 : PRE.findIndex((x, i) => i && x[1] === P.ah && Math.abs(x[2] - P.as) < .005);
+function look() {
+  const r = document.documentElement, dark = P.theme === 'dark' || (P.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  r.dataset.theme = dark ? 'dark' : 'light';
+  const a = window.mzApply(P.ah, P.as);
+  r.style.setProperty('--fs', P.fs || .9); window.mzMan(P.ah, P.as); r.classList.toggle('rm', !!P.rm);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0d1523' : a ? a.bar : '#3f37c9';
+  $('#th use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+}
+const setP = patch => { Object.assign(P, patch); ls.set('mz_pf', P); look(); };
+
+/* ---------- Datos locales (IndexedDB) ---------- */
+const DB = {
+  db: null,
+  open() { return new Promise(res => { try { const r = indexedDB.open('musicahz', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { this.db = r.result; res(); }; r.onerror = () => res(); } catch (e) { res(); } }); },
+  get(k) { return new Promise(res => { if (!this.db) return res(ls.get('mz_db_' + k, null)); const q = this.db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result ?? null); q.onerror = () => res(null); }); },
+  set(k, v) { return new Promise(res => { if (!this.db) { ls.set('mz_db_' + k, v); return res(); } const tx = this.db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => { log('No se pudo guardar: ' + tx.error); res(); }; }); }
+};
+let discos = [];
+const save = () => DB.set('discos', discos);
+const byId = id => discos.find(d => d.id === id);
+const ownedRg = rg => discos.find(d => d.rg && d.rg === rg);
+const have = () => discos.filter(d => d.estado === 'tengo');
+const wish = () => discos.filter(d => d.estado === 'deseo');
+
+/* ---------- MusicBrainz: cola a 1 petición/segundo ---------- */
+const MB = 'https://musicbrainz.org/ws/2/';
+let last = 0, chain = Promise.resolve();
+function mb(path, params = {}) {
+  const run = async () => {
+    const wait = Math.max(0, last + 1100 - Date.now()); if (wait) await new Promise(r => setTimeout(r, wait));
+    const u = new URL(MB + path); for (const k in params) u.searchParams.set(k, params[k]); u.searchParams.set('fmt', 'json');
+    for (let i = 0; i < 3; i++) {
+      last = Date.now();
+      let r; try { r = await fetch(u, { headers: { Accept: 'application/json' } }); } catch (e) { log(`MusicBrainz sin conexión (${path.split('?')[0]})`); throw new Error(navigator.onLine ? 'No se pudo conectar con MusicBrainz' : 'Sin conexión: buscar discos necesita internet'); }
+      if (r.ok) return r.json();
+      log(`MusicBrainz ${r.status} en ${path.split('/')[0]}`);
+      if (r.status === 503 || r.status === 429) { await new Promise(x => setTimeout(x, 2000 * (i + 1))); continue; }
+      if (r.status === 404) throw new Error('No existe en MusicBrainz');
+      throw new Error('MusicBrainz respondió ' + r.status);
+    }
+    throw new Error('MusicBrainz está saturado, prueba en unos segundos');
+  };
+  const p = chain.then(run, run); chain = p.catch(() => {}); return p;
+}
+const q = s => '"' + String(s).replace(/["\\]/g, ' ').trim() + '"';
+const coverUrl = (d, n = 250) => d.rel ? `https://coverartarchive.org/release/${d.rel}/front-${n}` : d.rg ? `https://coverartarchive.org/release-group/${d.rg}/front-${n}` : '';
+const initials = s => esc(String(s || '?').replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?');
+const cv = (o, big, extra = '') => { const u = coverUrl(o, big ? 500 : 250); return `<div class="cv" style="--h:${hue(o.title + o.artist)}">${extra}<span>${initials(o.title)}</span>${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`; };
+
+/* ---------- Tiendas ---------- */
+const FW = { Vinilo: 'vinilo', CD: 'cd', Casete: 'cassette' };
+function shopLinks(d) {
+  const on = SHOPS.filter(s => P.shops[s[0]]);
+  if (!on.length) return `<span class="muted">Activa alguna tienda en Ajustes → Tiendas.</span>`;
+  return on.map(([k, n, , f]) => { const txt = [d.artist, d.title, P.shopFmt && FW[d.format]].filter(Boolean).join(' '); const qq = encodeURIComponent(k === 'discogs' && d.barcode ? d.barcode : txt); return `<a class="shop" href="${esc(f(qq))}" target="_blank" rel="noopener">${ico('ext')}${esc(n)}</a>`; }).join('');
+}
+
+/* ---------- Navegación, capas y Atrás del móvil ---------- */
+const st = { view: 'coleccion', q: '', flags: new Set(), fmt: '', tag: '', gen: '', sort: ls.get('mz_sort', 'artista'), addMode: ls.get('mz_add', 'nombre'), results: null, busy: false, err: '', artists: null, artistRgs: null };
+const VIEWS = [['coleccion', 'Colección', 'disc'], ['deseados', 'Deseados', 'star'], ['anadir', 'Añadir', 'plus'], ['stats', 'Estadísticas', 'chart']];
+function nav() {
+  const h = VIEWS.map(([k, l, i]) => `<a href="#${k}" class="${st.view === k ? 'on' : ''}" ${st.view === k ? 'aria-current="page"' : ''}>${ico(i)}<span>${l}</span></a>`).join('');
+  $('#topnav').innerHTML = h; $('#bb').innerHTML = h + `<button id="st2">${ico('cog')}<span>Ajustes</span></button>`;
+}
+function route() { const h = location.hash.slice(1); st.view = VIEWS.some(v => v[0] === h) ? h : (P.start || 'coleccion'); render(); }
+function render() { nav(); ({ coleccion: vCol, deseados: vWish, anadir: vAdd, stats: vStats })[st.view](); }
+// Cada ventana abierta deja una entrada en el historial: el botón Atrás del móvil la cierra en vez de salir de la app
+const pushLayer = () => { if (!history.state || !history.state.mz) history.pushState({ mz: 1 }, ''); };
+const popLayer = () => { if (history.state && history.state.mz) history.back(); };
+addEventListener('popstate', () => { if ($('#askw').innerHTML) return closeAsk(false); if ($('#modal').innerHTML) { stopScan(); return doCloseSheet(); } if ($('#md').classList.contains('show')) return doCloseSettings(); });
+const busy = () => !!($('#modal').innerHTML || $('#askw').innerHTML || $('#md').classList.contains('show'));
+const lock = () => document.body.classList.toggle('lock', busy());
+
+/* ---------- Diálogo de pregunta y deshacer ---------- */
+let askRes = null;
+function ask({ title, text = '', ok = 'Aceptar', cancel = 'Cancelar', danger, input, value = '', html = '', single }) {
+  return new Promise(res => {
+    askRes = res;
+    $('#askw').innerHTML = `<div class="askov" data-askno></div><div class="askd" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${html}${input ? `<input class="aski" id="aski" value="${esc(value)}" aria-label="${esc(title)}">` : ''}<div class="askb">${single ? '' : `<button class="btn g" data-askno>${esc(cancel)}</button>`}<button class="btn ${danger ? 'dd' : ''}" id="askok">${esc(ok)}</button></div></div>`;
+    lock(); ($('#aski') || $('#askok')).focus();
+    $('#askok').onclick = () => closeAsk(input ? $('#aski').value.trim() : true);
+    if (input) $('#aski').onkeydown = e => { if (e.key === 'Enter') $('#askok').click(); };
+  });
+}
+function closeAsk(v) { $('#askw').innerHTML = ''; lock(); const r = askRes; askRes = null; r && r(v); }
+let ut;
+function undo(msg, fn) { const u = $('#undo'); u.querySelector('span').textContent = msg; u.hidden = false; clearTimeout(ut); ut = setTimeout(() => { u.hidden = true; }, 6000); u.querySelector('button').onclick = () => { u.hidden = true; clearTimeout(ut); fn(); }; }
+
+/* ---------- Colección ---------- */
+function filtered(L) {
+  const t = norm(st.q);
+  if (t) L = L.filter(d => norm([d.title, d.artist, d.label, d.year, d.genero, (d.tags || []).join(' '), d.ubicacion, d.notas].join(' ')).includes(t));
+  if (st.flags.has('fav')) L = L.filter(d => d.fav);
+  if (st.flags.has('pend')) L = L.filter(d => !d.escuchado);
+  if (st.flags.has('firm')) L = L.filter(d => d.firmado);
+  if (st.fmt) L = L.filter(d => d.format === st.fmt);
+  if (st.tag) L = L.filter(d => (d.tags || []).includes(st.tag));
+  if (st.gen) L = L.filter(d => (d.genero || '') === st.gen);
+  const s = { artista: (a, b) => norm(a.artist).localeCompare(norm(b.artist)) || (a.year || '9').localeCompare(b.year || '9'), anio: (a, b) => (b.year || '0').localeCompare(a.year || '0'), alta: (a, b) => (b.added || '').localeCompare(a.added || ''), nota: (a, b) => (b.rating || 0) - (a.rating || 0), titulo: (a, b) => norm(a.title).localeCompare(norm(b.title)) }[st.sort];
+  return L.slice().sort(s);
+}
+const countBy = (L, f) => { const m = {}; L.forEach(d => [].concat(f(d)).forEach(k => { if (k) m[k] = (m[k] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+function item(d) {
+  const b = `<div class="badges">${d.fav ? `<i class="f" title="Favorito">${ico('heart')}</i>` : ''}${d.copias > 1 ? `<i class="n">×${d.copias}</i>` : ''}</div>`;
+  const sub = [d.year, d.format].filter(Boolean).join(' · ');
+  if (P.layout === 'list') return `<button class="row" data-open="${esc(d.id)}">${cv(d)}<div class="m"><b>${esc(d.title)}</b><small>${esc(d.artist)}${sub ? ' · ' + esc(sub) : ''}</small></div><div class="r">${d.fav ? `<span style="color:#e11d48">${ico('heart')}</span>` : ''}</div></button>`;
+  return `<button class="it" data-open="${esc(d.id)}">${cv(d, false, b)}<div><b>${esc(d.title)}</b><small>${esc(d.artist)}</small><small>${esc(sub)}</small></div></button>`;
+}
+const block = L => P.layout === 'list' ? `<div class="list">${L.map(item).join('')}</div>` : `<div class="grid">${L.map(item).join('')}</div>`;
+function banners() {
+  const T = have(), lb = ls.get('mz_lb', 0);
+  if (P.bkRemind && T.length >= 5 && Date.now() - lb > 30 * 864e5 && ls.get('mz_bkz', 0) < Date.now())
+    return `<div class="azb" id="bkb"><span>${lb ? `Tu última copia es de ${ago(lb)}` : 'Aún no has hecho ninguna copia'} y tienes ${T.length} discos solo en este navegador.</span><button id="bkg">Hacer copia</button><button id="bkz">Más tarde</button></div>`;
+  if (ipr && !isApp() && ls.get('mz_iz', 0) < Date.now() && T.length >= 3)
+    return `<div class="azb"><span>Instala Musicahz: se abre desde su icono, a pantalla completa y sin conexión.</span><button id="insb">Instalar</button><button id="insz">Ahora no</button></div>`;
+  return '';
+}
+function vCol() {
+  const T = have(), arts = new Set(T.map(d => norm(d.artist)));
+  if (!T.length) {
+    $('#app').innerHTML = `<div class="vh"><div><h1>Mi colección</h1><p>${wish().length ? plural(wish().length, 'disco deseado', 'discos deseados') + ', ninguno en la colección.' : 'Todavía no hay discos.'}</p></div></div>
+    <div class="card empty"><h3>Empieza por el primer disco</h3><p>Búscalo por nombre, por artista o con el código de barras de la carátula. Los datos y portadas vienen de MusicBrainz.</p><a class="btn" href="#anadir">${ico('plus')}Añadir disco</a></div>`;
+    return;
+  }
+  const L = filtered(T), tags = countBy(T, d => d.tags || []).map(x => x[0]), gens = countBy(T, d => d.genero || '').map(x => x[0]);
+  const fl = [['fav', 'Favoritos', 'heart'], ['pend', 'Sin escuchar', 'ear'], ['firm', 'Firmados', 'pen']];
+  let body;
+  if (!L.length) body = `<div class="card empty" style="padding:30px"><h3>Nada con estos filtros</h3><p>Prueba a quitar alguno.</p><button class="btn g" id="clr">Quitar filtros</button></div>`;
+  else if (P.group && st.sort === 'artista') {
+    const g = []; L.forEach(d => { if (!g.length || g[g.length - 1][0] !== d.artist) g.push([d.artist, []]); g[g.length - 1][1].push(d); });
+    body = g.map(([a, ds]) => `<h2 class="grp"><span>${esc(a)}</span><small>${ds.length}</small></h2>${block(ds)}`).join('');
+  } else body = block(L);
+  $('#app').innerHTML = `<div class="vh"><div><h1>Mi colección</h1><p>${plural(T.length, 'disco', 'discos')} de ${plural(arts.size, 'artista', 'artistas')}${L.length !== T.length ? ` · mostrando ${L.length}` : ''}</p></div><a class="btn" href="#anadir">${ico('plus')}Añadir</a></div>
+  ${banners()}
+  <div class="tools">
+   <div class="trow"><label class="sbox">${ico('search')}<input id="q" type="search" placeholder="Buscar título, artista, sello, etiqueta…" value="${esc(st.q)}" aria-label="Buscar en la colección" enterkeyhint="search"></label></div>
+   <div class="trow nw"><select class="tsel" id="sort" aria-label="Ordenar">${[['artista', 'Por artista'], ['anio', 'Más recientes'], ['alta', 'Últimos añadidos'], ['nota', 'Mejor valorados'], ['titulo', 'Por título']].map(([k, l]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    ${gens.length ? `<select class="tsel" id="gen" aria-label="Género"><option value="">Todos los géneros</option>${gens.map(g => `<option ${st.gen === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>` : ''}
+    <button class="ib ${P.layout === 'grid' ? 'on' : ''}" data-lay="grid" aria-label="Ver portadas">${ico('grid')}</button><button class="ib ${P.layout === 'list' ? 'on' : ''}" data-lay="list" aria-label="Ver lista">${ico('list')}</button></div>
+   <div class="chips">${fl.map(([k, l, i]) => `<button class="chip ${st.flags.has(k) ? 'on' : ''}" data-flag="${k}">${ico(i)}${l}</button>`).join('')}${FORMATS.filter(f => T.some(d => d.format === f)).map(f => `<button class="chip ${st.fmt === f ? 'on' : ''}" data-fmt="${f}">${f}</button>`).join('')}${tags.map(t => `<button class="chip ${st.tag === t ? 'on' : ''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>
+  </div><div id="res">${body}</div>`;
+}
+
+/* ---------- Deseados ---------- */
+function vWish() {
+  const W = wish().sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+  $('#app').innerHTML = `<div class="vh"><div><h1>Deseados</h1><p>${W.length ? `${plural(W.length, 'disco', 'discos')} que quieres conseguir. Los enlaces buscan el disco en cada tienda.` : 'Los discos que quieres conseguir.'}</p></div><a class="btn o" href="#anadir">${ico('plus')}Añadir</a></div>
+  ${W.length ? `<div class="list">${W.map(d => `<div class="row wr"><button class="rb" data-open="${esc(d.id)}">${cv(d)}<div class="m"><b>${esc(d.title)}</b><small>${esc([d.artist, d.year, d.format].filter(Boolean).join(' · '))}</small></div></button><div class="r"><button class="btn sm o" data-got="${esc(d.id)}">${ico('check')}Ya lo tengo</button></div><div class="shops">${shopLinks(d)}</div></div>`).join('')}</div>
+  <p class="muted" style="margin-top:12px">Las tiendas que salen se eligen en Ajustes → Tiendas.</p>`
+  : `<div class="card empty"><h3>Tu lista está vacía</h3><p>Al buscar un disco, pulsa la ★ para guardarlo aquí. Tendrás enlaces para buscarlo en Discogs, Todocoleccion, Wallapop y más.</p><a class="btn" href="#anadir">Buscar discos</a></div>`}`;
+}
+
+/* ---------- Ficha de un disco ---------- */
+function openSheet(title, html, onMount) {
+  const fresh = !$('#modal').innerHTML;
+  $('#modal').innerHTML = `<div class="ov" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sh-h"><h3>${esc(title)}</h3><button class="ib nb" data-close aria-label="Cerrar">${ico('x')}</button></div><div class="sh-b">${html}</div></div>`;
+  if (fresh) pushLayer(); lock(); onMount && onMount($('#modal .sh-b'));
+}
+const doCloseSheet = () => { $('#modal').innerHTML = ''; lock(); };
+const closeSheet = () => { if (!$('#modal').innerHTML) return; doCloseSheet(); popLayer(); };
+function openDisc(id) {
+  const d = byId(id); if (!d) return;
+  const mbLink = d.rel ? `https://musicbrainz.org/release/${d.rel}` : d.rg ? `https://musicbrainz.org/release-group/${d.rg}` : '';
+  const meta = [['Tipo', typeLabel(d.type, d.sec)], ['Género', d.genero], ['Edición', [d.relDate, d.country].filter(Boolean).join(' · ')], ['Sello', [d.label, d.catno].filter(Boolean).join(' · ')], ['Código', d.barcode], ['Añadido', d.added]].filter(x => x[1]);
+  const gens = [...new Set(discos.map(x => x.genero).filter(Boolean))];
+  openSheet(d.title, `
+   <div class="dt">${cv(d, true)}<div><h4>${esc(d.title)}</h4><button class="lnk" data-artist="${esc(d.artist)}">${esc(d.artist)}</button>${d.year ? ` <span class="muted">· ${esc(d.year)}</span>` : ''}
+    <dl class="meta">${meta.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>
+   <div class="seg" style="margin-bottom:12px" role="group" aria-label="Estado">${[['tengo', 'Lo tengo'], ['deseo', 'Lo quiero']].map(([k, l]) => `<button data-set-est="${k}" class="${d.estado === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+   <div class="buy" id="buy" ${d.estado === 'deseo' ? '' : 'hidden'}><b>${ico('cart')}Buscar dónde comprarlo</b><div class="shops">${shopLinks(d)}</div></div>
+   <div id="own" ${d.estado === 'tengo' ? '' : 'hidden'}>
+    <div class="marks">${[['fav', 'Favorito', 'heart'], ['escuchado', 'Escuchado', 'ear'], ['firmado', 'Firmado', 'pen']].map(([k, l, i]) => `<button class="mk ${d[k] ? 'on' : ''}" data-mk="${k}" aria-pressed="${!!d[k]}">${ico(i)}${l}</button>`).join('')}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px"><span class="muted">Valoración</span><div class="stars">${[1, 2, 3, 4, 5].map(n => `<button data-rate="${n}" class="${(d.rating || 0) >= n ? 'on' : ''}" aria-label="${n} de 5">${ico('star')}</button>`).join('')}</div></div>
+   </div>
+   <div class="form" style="margin-bottom:16px">
+    <label class="fld"><span>Formato</span><select data-f="format">${FORMATS.map(f => `<option ${d.format === f ? 'selected' : ''}>${f}</option>`).join('')}</select></label>
+    <label class="fld"><span>Género</span><input data-f="genero" list="gl" value="${esc(d.genero || '')}" placeholder="Hip hop, rock, flamenco…"><datalist id="gl">${gens.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
+    <label class="fld full"><span>Etiquetas</span><input data-f="tags" value="${esc((d.tags || []).join(', '))}" placeholder="clásico, edición limitada, regalo…"><small>Separadas por comas.</small></label>
+    <label class="fld"><span>Estado físico</span><select data-f="cond">${CONDS.map(c => `<option value="${c}" ${d.cond === c ? 'selected' : ''}>${c || '—'}</option>`).join('')}</select></label>
+    <label class="fld"><span>Ubicación</span><input data-f="ubicacion" value="${esc(d.ubicacion || '')}" placeholder="Estantería 2, caja vinilos…"></label>
+    <label class="fld"><span>Copias</span><input data-f="copias" type="number" min="1" inputmode="numeric" value="${esc(d.copias || 1)}"></label>
+    <label class="fld"><span>Precio pagado (€)</span><input data-f="precio" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(d.precio ?? '')}"></label>
+    <label class="fld"><span>Año</span><input data-f="year" inputmode="numeric" maxlength="4" value="${esc(d.year || '')}"></label>
+    <label class="fld full"><span>Notas</span><textarea data-f="notas" placeholder="Dónde lo compraste, a quién se lo prestaste…">${esc(d.notas || '')}</textarea></label>
+   </div>
+   <div class="sec"><h2>Canciones</h2><div id="trk">${d.rg || d.rel ? `<button class="btn g sm" id="ldtrk">Cargar canciones</button>` : `<p class="muted">Disco añadido a mano, sin datos de MusicBrainz.</p>`}</div></div>
+   <div class="brow" style="margin-top:18px">${d.rg ? `<button class="btn g" id="edi">${ico('disc')}Cambiar edición</button>` : ''}${mbLink ? `<a class="btn g" href="${mbLink}" target="_blank" rel="noopener">${ico('ext')}MusicBrainz</a>` : ''}<button class="btn d" id="del">${ico('t')}Eliminar</button></div>`,
+  b => {
+    const up = () => { save(); if (st.view !== 'anadir') render(); };
+    b.querySelectorAll('[data-set-est]').forEach(x => x.onclick = () => { d.estado = x.dataset.setEst; if (d.estado === 'tengo') d.added = today(); b.querySelectorAll('[data-set-est]').forEach(y => y.classList.toggle('on', y === x)); b.querySelector('#buy').hidden = d.estado !== 'deseo'; b.querySelector('#own').hidden = d.estado !== 'tengo'; up(); toast(d.estado === 'tengo' ? 'Pasa a tu colección' : 'Pasa a deseados'); });
+    b.querySelectorAll('[data-mk]').forEach(x => x.onclick = () => { const k = x.dataset.mk; d[k] = !d[k]; x.classList.toggle('on', d[k]); x.setAttribute('aria-pressed', d[k]); up(); });
+    b.querySelectorAll('[data-rate]').forEach(x => x.onclick = () => { const n = +x.dataset.rate; d.rating = d.rating === n ? 0 : n; b.querySelectorAll('[data-rate]').forEach(y => y.classList.toggle('on', d.rating >= +y.dataset.rate)); up(); });
+    b.querySelectorAll('[data-f]').forEach(x => x.onchange = () => { const k = x.dataset.f; let v = x.value.trim(); if (k === 'tags') v = [...new Set(v.split(',').map(s => s.trim().toLowerCase()).filter(Boolean))]; if (k === 'copias') v = Math.max(1, parseInt(v) || 1); if (k === 'precio') v = v === '' ? null : Math.max(0, +v); if (k === 'year') v = v.replace(/\D/g, '').slice(0, 4); if (k === 'genero') v = cap(v); d[k] = v; up(); if (k === 'format') b.querySelector('#buy .shops').innerHTML = shopLinks(d); toast('Guardado'); });
+    b.querySelector('[data-artist]').onclick = () => { closeSheet(); st.q = d.artist; location.hash = d.estado === 'deseo' ? '#deseados' : '#coleccion'; render(); };
+    b.querySelector('#ldtrk') && (b.querySelector('#ldtrk').onclick = () => loadTracks(d));
+    b.querySelector('#edi') && (b.querySelector('#edi').onclick = () => pickEdition({ rg: d.rg, title: d.title, artist: d.artist }, d.id));
+    b.querySelector('#del').onclick = () => { const i = discos.indexOf(d); discos.splice(i, 1); save(); closeSheet(); render(); undo(`«${d.title}» eliminado`, () => { discos.splice(i, 0, d); save(); render(); }); };
+  });
+}
+async function loadTracks(d) {
+  const box = $('#trk'); if (!box) return; box.innerHTML = `<p class="muted">Cargando…</p>`;
+  try {
+    let rel = d.rel;
+    if (!rel) { const r = await mb('release', { 'release-group': d.rg, limit: 1, status: 'official' }); rel = r.releases?.[0]?.id; if (!rel) throw new Error('Sin ediciones en MusicBrainz'); }
+    const r = await mb('release/' + rel, { inc: 'recordings' }), md = r.media || [];
+    if (!$('#trk')) return;
+    $('#trk').innerHTML = md.map(m => `${md.length > 1 ? `<p class="muted" style="margin:8px 0 2px">${esc(m.format || 'Disco')} ${esc(m.position)}</p>` : ''}<ol class="trk">${(m.tracks || []).map(t => `<li><span>${esc(t.number)}</span><span>${esc(t.title)}</span><span>${mmss(t.length)}</span></li>`).join('')}</ol>`).join('') + (d.rel ? '' : `<p class="muted" style="margin-top:8px">Lista de la primera edición oficial; elige tu edición para verla exacta.</p>`);
+  } catch (e) { if ($('#trk')) $('#trk').innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+
+/* ---------- Añadir ---------- */
+function vAdd() {
+  const m = st.addMode, cam = 'BarcodeDetector' in window && window.isSecureContext;
+  const form = {
+    nombre: `<form id="fs" class="form"><label class="fld"><span>Disco</span><input id="fa" placeholder="Título del disco" autocomplete="off" enterkeyhint="search"></label><label class="fld"><span>Artista (opcional)</span><input id="fb" placeholder="Para afinar la búsqueda" autocomplete="off" enterkeyhint="search"></label><button class="btn full">${ico('search')}Buscar en MusicBrainz</button></form>`,
+    artista: `<form id="fs" class="form"><label class="fld full"><span>Artista o grupo</span><input id="fa" placeholder="Nombre del artista" autocomplete="off" enterkeyhint="search"></label><button class="btn full">${ico('user')}Buscar artista</button></form>`,
+    barras: `<form id="fs" class="form"><label class="fld full"><span>Código de barras (EAN/UPC)</span><input id="fa" inputmode="numeric" placeholder="Las cifras de debajo de las barras" autocomplete="off" enterkeyhint="search"></label><button class="btn full">${ico('search')}Buscar edición</button></form>
+     <div class="brow" style="margin-top:10px">${cam ? `<button class="btn g" id="scan">${ico('cam')}Escanear con la cámara</button><label class="btn g">${ico('bar')}Foto del código<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>` : `<p class="muted">Este navegador no lee códigos con la cámara (Chrome en Android sí). Escríbelo a mano.</p>`}</div><div id="cam"></div>`
+  }[m];
+  $('#app').innerHTML = `<div class="vh"><div><h1>Añadir disco</h1><p>Datos y portadas de MusicBrainz y Cover Art Archive.</p></div></div>
+   <div class="seg" style="margin-bottom:14px" role="group" aria-label="Forma de buscar">${[['nombre', 'Por nombre'], ['artista', 'Por artista'], ['barras', 'Código de barras']].map(([k, l]) => `<button data-mode="${k}" class="${m === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+   <div class="card">${form}</div><div id="out" class="sec" style="margin-top:18px"></div>
+   <p class="muted" style="margin-top:18px">¿No aparece? <button class="lnk" id="man">Añadirlo a mano</button> (maquetas, autoediciones, discos raros…).</p>`;
+  if (st.lastQ && st.lastQ.mode === m) { $('#fa').value = st.lastQ.a || ''; if ($('#fb')) $('#fb').value = st.lastQ.b || ''; }
+  outRender();
+}
+function resRow(r) {
+  const own = r.rg && ownedRg(r.rg);
+  return `<div class="row">${cv(r)}<div class="m"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small><small>${esc([r.year, r.typeL, r.fmtL, r.country].filter(Boolean).join(' · '))}</small></div><div class="r">${own ? `<button class="own" data-open="${esc(own.id)}">${ico('check')}${own.estado === 'deseo' ? 'Deseado' : 'Lo tienes'}</button>` : `<button class="btn sm o" data-want="${esc(r.key)}" aria-label="Añadir a deseados" title="Lo quiero">${ico('star')}</button><button class="btn sm" data-add="${esc(r.key)}">Añadir</button>`}</div></div>`;
+}
+function outRender() {
+  const o = $('#out'); if (!o) return;
+  if (st.busy) { o.innerHTML = `<p class="muted">Buscando en MusicBrainz…</p>`; return; }
+  if (st.err) { o.innerHTML = `<div class="card"><p>${esc(st.err)}</p></div>`; return; }
+  if (st.addMode === 'artista' && st.artistRgs) { const { name, list } = st.artistRgs, n = list.filter(r => ownedRg(r.rg)).length; o.innerHTML = `<h2>${esc(name)} · ${plural(list.length, 'lanzamiento', 'lanzamientos')} · tienes o quieres ${n}</h2><div class="list">${list.map(resRow).join('') || '<p class="muted" style="padding:14px">Sin álbumes ni EPs en MusicBrainz.</p>'}</div>`; return; }
+  if (st.addMode === 'artista' && st.artists) { o.innerHTML = `<h2>¿Cuál de ellos?</h2><div class="list">${st.artists.map(a => `<button class="row" data-art="${esc(a.id)}" data-name="${esc(a.name)}"><div class="m"><b>${esc(a.name)}</b><small>${esc([a.disambiguation, a.country, a.type].filter(Boolean).join(' · ') || 'Sin más datos')}</small></div>${ico('plus')}</button>`).join('') || '<p class="muted" style="padding:14px">Ningún artista con ese nombre.</p>'}</div>`; return; }
+  if (st.results && st.results.mode === st.addMode) o.innerHTML = `<h2>${plural(st.results.list.length, 'resultado', 'resultados')}</h2><div class="list">${st.results.list.map(resRow).join('') || '<p class="muted" style="padding:14px">Sin resultados. Prueba con menos palabras o sin el artista.</p>'}</div>`;
+  else o.innerHTML = '';
+}
+const fromRg = g => ({ key: 'rg:' + g.id, rg: g.id, title: g.title, artist: credit(g['artist-credit']), artistId: g['artist-credit']?.[0]?.artist?.id || '', year: yr(g['first-release-date']), type: g['primary-type'] || '', sec: g['secondary-types'] || [], typeL: typeLabel(g['primary-type'], g['secondary-types']) });
+const fromRel = r => { const fm = (r.media || []).map(m => m.format).filter(Boolean), li = r['label-info']?.[0], g = r['release-group'] || {}; return { key: 'rel:' + r.id, rel: r.id, rg: g.id || '', title: r.title, artist: credit(r['artist-credit']), artistId: r['artist-credit']?.[0]?.artist?.id || '', year: yr(g['first-release-date'] || r.date), relDate: r.date || '', country: r.country || '', barcode: r.barcode || '', label: li?.label?.name || '', catno: li?.['catalog-number'] || '', type: g['primary-type'] || '', sec: g['secondary-types'] || [], typeL: typeLabel(g['primary-type']), fmtL: fm.join(' + '), format: mapFormat(fm[0]) }; };
+async function search(a, b) {
+  st.busy = true; st.err = ''; st.lastQ = { mode: st.addMode, a, b }; outRender();
+  try {
+    if (st.addMode === 'nombre') {
+      const parts = []; if (a) parts.push('releasegroup:' + q(a)); if (b) parts.push('artist:' + q(b));
+      const r = await mb('release-group', { query: parts.join(' AND '), limit: 25 });
+      st.results = { mode: 'nombre', list: (r['release-groups'] || []).map(fromRg) };
+    } else if (st.addMode === 'barras') {
+      const code = a.replace(/\D/g, ''); if (code.length < 8) throw new Error('El código debe tener al menos 8 cifras.');
+      const r = await mb('release', { query: 'barcode:' + code, limit: 10 });
+      st.results = { mode: 'barras', list: (r.releases || []).map(fromRel) };
+      if (!st.results.list.length) st.err = `Ese código (${code}) no está en MusicBrainz. Búscalo por nombre o añádelo a mano.`;
+    } else {
+      st.artistRgs = null;
+      const r = await mb('artist', { query: 'artist:' + q(a), limit: 8 });
+      st.artists = (r.artists || []).map(x => ({ id: x.id, name: x.name, disambiguation: x.disambiguation, country: x.country, type: x.type }));
+    }
+  } catch (e) { st.err = e.message; }
+  st.busy = false; outRender();
+}
+async function loadArtist(id, name) {
+  st.busy = true; st.err = ''; outRender();
+  try {
+    let list = [], off = 0, total = 1;
+    while (off < total && off < 300) { const r = await mb('release-group', { artist: id, type: 'album|ep', limit: 100, offset: off }); total = r['release-group-count'] || 0; list = list.concat(r['release-groups'] || []); off += 100; }
+    st.artistRgs = { name, list: list.map(g => ({ ...fromRg(g), artist: name, artistId: id })).sort((a, b) => (a.year || '9999').localeCompare(b.year || '9999')) };
+  } catch (e) { st.err = e.message; }
+  st.busy = false; outRender();
+}
+const findRes = k => [...(st.results?.list || []), ...(st.artistRgs?.list || [])].find(r => r.key === k);
+async function addDisc(r, estado) {
+  const d = { id: uid(), rg: r.rg || '', rel: r.rel || '', title: r.title, artist: r.artist, artistId: r.artistId || '', year: r.year || '', type: r.type || '', sec: r.sec || [], relDate: r.relDate || '', country: r.country || '', barcode: r.barcode || '', label: r.label || '', catno: r.catno || '', format: r.format || P.defFormat, genero: r.genero || '', estado, fav: false, escuchado: false, firmado: false, rating: 0, cond: '', tags: [], ubicacion: '', notas: '', copias: 1, precio: null, added: today() };
+  discos.push(d); await save(); toast(estado === 'deseo' ? `«${d.title}» en deseados` : `«${d.title}» añadido`); outRender();
+  if (discos.length === 1 && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+  if (d.rg) mb('release-group/' + d.rg, { inc: 'genres' }).then(g => { const G = (g.genres || []).sort((a, b) => b.count - a.count); if (!G.length) return; if (!d.genero) d.genero = cap(G[0].name); if (P.autoTags && !d.tags.length) d.tags = G.slice(0, 3).map(x => x.name.toLowerCase()); save(); }).catch(() => {});
+  return d;
+}
+async function pickEdition(r, existingId) {
+  openSheet('Elige tu edición', `<p class="muted">Cargando ediciones de «${esc(r.title)}»…</p>`);
+  let rels = [];
+  try { const x = await mb('release', { 'release-group': r.rg, inc: 'media+labels', limit: 100 }); rels = (x.releases || []).map(fromRel).map(e => ({ ...e, rg: r.rg, artist: r.artist, artistId: r.artistId, year: r.year || e.year, type: r.type, sec: r.sec })); }
+  catch (e) { if ($('#modal .sh-b')) $('#modal .sh-b').innerHTML = `<p>${esc(e.message)}</p>`; return; }
+  rels.sort((a, b) => (a.relDate || '9').localeCompare(b.relDate || '9'));
+  const b = $('#modal .sh-b'); if (!b) return;
+  b.innerHTML = `<p class="muted" style="margin-bottom:10px">Cada edición física tiene su formato, sello y código. Mira el lomo o la contraportada.</p>
+   <div class="list">${existingId ? '' : `<button class="row" data-ed=""><div class="m"><b>No sé / da igual</b><small>Se guarda el disco sin edición concreta</small></div></button>`}${rels.map((e, i) => `<button class="row" data-ed="${i}">${cv(e)}<div class="m"><b>${esc(e.fmtL || 'Formato desconocido')}${e.country ? ' · ' + esc(e.country) : ''}</b><small>${esc([e.relDate, e.label, e.catno].filter(Boolean).join(' · ') || 'Sin fecha ni sello')}</small>${e.barcode ? `<small>Código ${esc(e.barcode)}</small>` : ''}</div></button>`).join('')}</div>`;
+  b.querySelectorAll('[data-ed]').forEach(x => x.onclick = async () => {
+    const e = x.dataset.ed === '' ? null : rels[+x.dataset.ed];
+    if (existingId) { const d = byId(existingId); Object.assign(d, { rel: e.rel, relDate: e.relDate, country: e.country, barcode: e.barcode, label: e.label, catno: e.catno, format: e.format }); await save(); openDisc(d.id); toast('Edición actualizada'); }
+    else { closeSheet(); await addDisc(e || r, 'tengo'); }
+  });
+}
+function manualAdd() {
+  openSheet('Añadir a mano', `<form id="mf" class="form"><label class="fld full"><span>Título</span><input id="mt" required></label><label class="fld full"><span>Artista</span><input id="ma" required></label><label class="fld"><span>Año</span><input id="my" inputmode="numeric" maxlength="4"></label><label class="fld"><span>Formato</span><select id="mfm">${FORMATS.map(f => `<option ${f === P.defFormat ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label class="fld full"><span>Género</span><input id="mg" placeholder="Opcional"></label><div class="seg full" id="mes"><button type="button" class="on" data-v="tengo">Lo tengo</button><button type="button" data-v="deseo">Lo quiero</button></div><button class="btn full">Añadir</button></form>`, b => {
+    b.querySelector('#mes').onclick = e => { const x = e.target.closest('[data-v]'); if (x) b.querySelectorAll('#mes button').forEach(y => y.classList.toggle('on', y === x)); };
+    b.querySelector('#mf').onsubmit = async e => { e.preventDefault(); const t = b.querySelector('#mt').value.trim(), a = b.querySelector('#ma').value.trim(); if (!t || !a) return; const d = await addDisc({ title: t, artist: a, year: b.querySelector('#my').value.replace(/\D/g, '').slice(0, 4), format: b.querySelector('#mfm').value, genero: cap(b.querySelector('#mg').value.trim()) }, b.querySelector('#mes .on').dataset.v); openDisc(d.id); };
+  });
+}
+let stream;
+async function startScan() {
+  const box = $('#cam'); if (!box) return;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    box.innerHTML = `<div class="scan"><video playsinline muted></video></div><button class="btn g w" id="stop">Cancelar</button>`;
+    const v = box.querySelector('video'); v.srcObject = stream; await v.play();
+    const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+    box.querySelector('#stop').onclick = stopScan;
+    const tick = async () => { if (!stream) return; try { const c = await det.detect(v); if (c[0]) { const code = c[0].rawValue; stopScan(); $('#fa').value = code; search(code); return; } } catch (e) {} setTimeout(tick, 250); };
+    tick();
+  } catch (e) { log('Cámara: ' + (e.name || e)); box.innerHTML = `<p class="muted" style="margin-top:10px">No se pudo abrir la cámara (${esc(e.name || 'permiso denegado')}). Prueba con «Foto del código».</p>`; }
+}
+function stopScan() { stream?.getTracks().forEach(t => t.stop()); stream = null; if ($('#cam')) $('#cam').innerHTML = ''; }
+async function scanPhoto(f) {
+  try { const bmp = await createImageBitmap(f); const c = await new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }).detect(bmp); if (!c[0]) return toast('No se ve ningún código en la foto'); $('#fa').value = c[0].rawValue; search(c[0].rawValue); }
+  catch (e) { toast('No se pudo leer la foto'); }
+}
+
+/* ---------- Estadísticas ---------- */
+const bars = (E, max) => { const m = Math.max(1, ...E.map(e => e[1])); return `<div class="hb">${E.slice(0, max).map(([k, v]) => `<span title="${esc(k)}">${esc(k)}</span><div class="t"><i style="width:${(v / m * 100).toFixed(1)}%"></i></div><span>${v}</span>`).join('')}</div>`; };
+function vStats() {
+  const T = have();
+  if (!T.length) { $('#app').innerHTML = `<div class="vh"><div><h1>Estadísticas</h1></div></div><div class="card empty"><h3>Sin datos aún</h3><p>Añade discos que tengas y aquí verás tu colección en números.</p><a class="btn" href="#anadir">Añadir disco</a></div>`; return; }
+  const pend = T.filter(d => !d.escuchado).length, cp = T.filter(d => d.precio != null && d.precio !== ''), gasto = cp.reduce((s, d) => s + (+d.precio || 0) * (d.copias || 1), 0);
+  const dec = countBy(T, d => d.year ? d.year.slice(0, 3) + '0s' : '').sort((a, b) => a[0].localeCompare(b[0]));
+  const card = (t, body) => `<div class="card sec"><h2>${t}</h2>${body}</div>`;
+  $('#app').innerHTML = `<div class="vh"><div><h1>Tu colección en números</h1><p>Solo los discos que tienes; los deseados van aparte.</p></div></div>
+  <div class="kpis"><div class="kpi"><div class="l">Discos</div><div class="v">${T.reduce((s, d) => s + (d.copias || 1), 0)}</div><div class="s">${plural(T.length, 'título distinto', 'títulos distintos')}</div></div>
+   <div class="kpi"><div class="l">Artistas</div><div class="v">${new Set(T.map(d => norm(d.artist))).size}</div></div>
+   <div class="kpi"><div class="l">Sin escuchar</div><div class="v">${pend}</div><div class="s">${Math.round(pend / T.length * 100)} % del total</div></div>
+   <div class="kpi"><div class="l">Deseados</div><div class="v">${wish().length}</div></div>
+   ${cp.length ? `<div class="kpi"><div class="l">Invertido</div><div class="v">${gasto.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })}</div><div class="s">en ${plural(cp.length, 'disco con precio', 'discos con precio')}</div></div>` : ''}</div>
+  <div class="sgrid">${card('Por género', countBy(T, d => d.genero || '').length ? bars(countBy(T, d => d.genero || ''), 10) : '<p class="muted">Aún sin géneros.</p>')}${card('Artistas con más discos', bars(countBy(T, d => d.artist), 10))}${card('Por década', dec.length ? bars(dec, 10) : '<p class="muted">Sin años.</p>')}${card('Por formato', bars(countBy(T, d => d.format), 6))}${card('Etiquetas', countBy(T, d => d.tags || []).length ? bars(countBy(T, d => d.tags || []), 10) : '<p class="muted">Aún no hay etiquetas.</p>')}</div>`;
+}
+
+/* ---------- Copias de seguridad ---------- */
+const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); };
+const backupTxt = () => JSON.stringify({ app: 'musicahz', v: 1, ver: VER, fecha: today(), ajustes: P, discos }, null, 1);
+const bkName = () => `musicahz-${today()}.json`;
+const markBk = () => ls.set('mz_lb', Date.now());
+function backup() { dl(bkName(), backupTxt(), 'application/json'); markBk(); toast('Copia guardada en Descargas'); }
+const canShare = () => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.json', { type: 'application/json' })] }); } catch (e) { return false; } };
+async function shareBk() { try { await navigator.share({ files: [new File([backupTxt()], bkName(), { type: 'application/json' })], title: 'Copia de Musicahz' }); markBk(); toast('Copia enviada'); return true; } catch (e) { if (e.name !== 'AbortError') toast('No se pudo compartir'); return false; } }
+function toCsv() { const cols = ['artist', 'title', 'year', 'genero', 'format', 'estado', 'label', 'catno', 'barcode', 'country', 'rating', 'fav', 'escuchado', 'firmado', 'cond', 'tags', 'ubicacion', 'copias', 'precio', 'notas', 'added', 'rg', 'rel']; const c = v => { v = String(Array.isArray(v) ? v.join(', ') : v ?? ''); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\ufeff' + cols.join(',') + '\n' + discos.map(d => cols.map(k => c(d[k])).join(',')).join('\n'); }
+async function importFile(f) {
+  let clean;
+  try { const j = JSON.parse(await f.text()), L = Array.isArray(j) ? j : j.discos; if (!Array.isArray(L)) throw 0; clean = L.filter(d => d && d.title && d.artist).map(d => ({ ...d, id: String(d.id || uid()), title: String(d.title), artist: String(d.artist), estado: d.estado === 'deseo' ? 'deseo' : 'tengo', tags: Array.isArray(d.tags) ? d.tags.map(String) : [] })); }
+  catch (e) { return toast('Ese archivo no es una copia válida'); }
+  const ids = new Set(discos.map(d => d.id)), nuevos = clean.filter(d => !ids.has(d.id));
+  const r = await ask({ title: 'Restaurar copia', text: `La copia trae ${plural(clean.length, 'disco', 'discos')} (${nuevos.length} que no tienes aquí). Ahora tienes ${discos.length}.\n\n«Combinar» añade los que faltan sin tocar los tuyos.`, ok: 'Combinar', cancel: 'Cancelar' });
+  if (!r) return;
+  discos = discos.concat(nuevos); await save(); render(); toast(`${plural(nuevos.length, 'disco nuevo', 'discos nuevos')}`); if ($('#md').classList.contains('show')) tabDatos();
+}
+
+/* ---------- Instalar ---------- */
+let ipr = null;
+const isApp = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ipr = e; if (st.view === 'coleccion' && !busy()) vCol(); });
+addEventListener('appinstalled', () => { ipr = null; toast('App instalada: ábrela desde su icono'); });
+async function install() { if (!ipr) return; ipr.prompt(); try { const c = await ipr.userChoice; if (c.outcome !== 'accepted') ls.set('mz_iz', Date.now() + 14 * 864e5); } catch (e) {} ipr = null; render(); }
+
+/* ---------- Ajustes (ventana con pestañas, como Noticiahz) ---------- */
+const TABS = [['ap', 'Apariencia'], ['co', 'Colección'], ['ti', 'Tiendas'], ['da', 'Datos'], ['av', 'Avanzado']];
+let tab = 'ap';
+const set = (t, p, body) => `<section class="set"><h3>${t}</h3>${p ? `<p>${p}</p>` : ''}${body}</section>`;
+const segP = (k, opts) => `<div class="seg" data-pseg="${k}">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}" class="${String(P[k]) === String(v) ? 'on' : ''}" aria-pressed="${String(P[k]) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
+const swP = (k, t, s, on = P[k]) => `<div class="row"><div><b>${t}</b>${s ? `<small>${s}</small>` : ''}</div><label class="sw"><input type="checkbox" data-psw="${k}" ${on ? 'checked' : ''} aria-label="${esc(t)}"><span></span></label></div>`;
+const lr = (id, ic, t, s, cls = '') => `<button class="lr ${cls}" id="${id}">${ico(ic)}<div><b>${t}</b>${s ? `<small>${s}</small>` : ''}</div></button>`;
+function openSettings(t) {
+  if (t) tab = t;
+  $('#md').innerHTML = `<div class="ov" data-closeset></div><div class="mb" role="dialog" aria-modal="true" aria-label="Ajustes" tabindex="-1"><div class="mh"><div class="mht"><span class="mhi">${ico('cog')}</span><div><h2>Ajustes</h2><small>Personaliza tu Musicahz</small></div></div><button class="ib nb" data-closeset aria-label="Cerrar">${ico('x')}</button></div><div class="mt" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${l}</button>`).join('')}</div><div class="mc" id="mc"></div></div>`;
+  if (!$('#md').classList.contains('show')) { $('#md').classList.add('show'); pushLayer(); }
+  lock(); drawTab(); $('#md .mb').focus({ preventScroll: true });
+}
+const doCloseSettings = () => { $('#md').classList.remove('show'); $('#md').innerHTML = ''; lock(); render(); };
+const closeSettings = () => { doCloseSettings(); popLayer(); };
+function drawTab() { $('#md').querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', b.dataset.tab === tab); }); ({ ap: tabAp, co: tabCo, ti: tabTi, da: tabDatos, av: tabAv })[tab](); $('#mc').scrollTop = 0; }
+function tabAp() {
+  const i = preIdx();
+  $('#mc').innerHTML = set('Tema', 'Automático sigue el modo claro u oscuro del móvil.', segP('theme', [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']]))
+    + set('Color', `Botones, enlaces, logotipo y el icono de la app. El contraste se ajusta solo para que el texto siempre se lea.${isApp() ? ' <b>El icono de la app instalada se quedó con el color que tenías al instalarla</b>: para cambiarlo, desinstálala y vuelve a instalarla.' : ' Al instalar la app, su icono toma el color que tengas en ese momento.'}`, `<div class="sws" id="sws" role="radiogroup" aria-label="Color">${PRE.map(([n, h, s], k) => `<button class="swc ${k === i ? 'on' : ''}" data-sw="${k}" style="background:${swHex(h, s)}" role="radio" aria-checked="${k === i}" aria-label="${n}" title="${n}"></button>`).join('')}</div>
+      <div class="row" style="padding:14px 0 0"><div class="m"><b id="swn">${i >= 0 ? PRE[i][0] : 'Personalizado'}</b><small>O elige cualquier color.</small></div><input type="color" id="acc" class="cpick" value="${swHex(P.ah, P.as)}" aria-label="Color personalizado"></div>`)
+    + set('Tamaño del texto', 'Se aplica al momento en toda la app.', segP('fs', [[0.82, 'Pequeño'], [0.9, 'Normal'], [1, 'Grande'], [1.12, 'Muy grande']]))
+    + set('Pantalla al abrir', '', segP('start', [['coleccion', 'Colección'], ['deseados', 'Deseados'], ['anadir', 'Añadir'], ['stats', 'Estadísticas']]))
+    + set('Movimiento', '', `<div class="gc">${swP('rm', 'Reducir animaciones', 'Sin transiciones ni desplazamientos')}</div>`);
+  const sws = $('#sws'), name = () => { const k = preIdx(); $('#swn').textContent = k >= 0 ? PRE[k][0] : 'Personalizado'; sws.querySelectorAll('.swc').forEach((b, n) => { b.classList.toggle('on', n === k); b.setAttribute('aria-checked', n === k); }); };
+  sws.onclick = e => { const b = e.target.closest('[data-sw]'); if (!b) return; const [, h, s] = PRE[+b.dataset.sw]; setP({ ah: h, as: s }); $('#acc').value = swHex(h, s); name(); };
+  let t; $('#acc').oninput = e => { const [h, s] = hexHS(e.target.value); window.mzApply(h, s); clearTimeout(t); t = setTimeout(() => { setP({ ah: h, as: s }); name(); }, 250); };
+}
+function tabCo() {
+  const tags = countBy(discos, d => d.tags || []);
+  $('#mc').innerHTML = set('Al añadir un disco', '', `<p class="muted" style="margin:0 0 8px">Formato si MusicBrainz no lo indica</p>${segP('defFormat', FORMATS.slice(0, 4).map(f => [f, f]))}<div class="gc" style="margin-top:12px">${swP('askEd', 'Preguntar la edición', 'Para elegir CD, vinilo, sello y año exactos. Apagado: se añade sin edición y la eliges después.')}${swP('autoTags', 'Etiquetas automáticas', 'Pone como etiquetas los géneros que MusicBrainz tiene del disco.')}</div>`)
+    + set('Vista de la colección', '', `${segP('layout', [['grid', 'Portadas'], ['list', 'Lista']])}<div class="gc" style="margin-top:12px">${swP('group', 'Agrupar por artista', 'Al ordenar por artista, un apartado por cada uno.')}</div>`)
+    + set('Etiquetas', tags.length ? `${plural(tags.length, 'etiqueta', 'etiquetas')} en uso. Renómbralas o quítalas de todos los discos a la vez.` : 'Aún no hay etiquetas.', tags.length ? `<div class="gc">${tags.map(([t, n]) => `<div class="row"><div><b>#${esc(t)}</b><small>${plural(n, 'disco', 'discos')}</small></div><button class="btn sm g" data-tren="${esc(t)}">Renombrar</button><button class="btn sm d" data-tdel="${esc(t)}" aria-label="Quitar ${esc(t)}">${ico('t')}</button></div>`).join('')}</div>` : '');
+}
+function tabTi() {
+  $('#mc').innerHTML = set('Tiendas en Deseados', 'Cada enlace abre la búsqueda del disco en esa tienda. No son ofertas ni precios: compruébalo allí.', `<div class="gc">${SHOPS.map(([k, n, s]) => `<div class="row"><div><b>${n}</b><small>${s}</small></div><label class="sw"><input type="checkbox" data-shop="${k}" ${P.shops[k] ? 'checked' : ''} aria-label="${n}"><span></span></label></div>`).join('')}</div>`)
+    + set('Búsqueda', '', `<div class="gc">${swP('shopFmt', 'Incluir el formato', 'Añade «vinilo», «cd» o «cassette» a la búsqueda para no ver otras ediciones.')}</div>`);
+}
+function tabDatos() {
+  const lb = ls.get('mz_lb', 0);
+  $('#mc').innerHTML = set('Copia de seguridad', `Incluye todos tus discos, marcas, notas y ajustes (${plural(discos.length, 'disco', 'discos')}). <b>${lb ? 'Última copia: ' + ago(lb) : 'Aún no has hecho ninguna.'}</b> Tus datos solo viven en este navegador: sin copia, si se borra el navegador se pierden.`,
+      `<div class="lrs">${canShare() ? lr('bs', 'share', 'Enviar copia (WhatsApp, correo, Drive…)', 'Lo más seguro: queda fuera del móvil') : ''}${lr('bx', 'dl', 'Descargar copia', 'Archivo .json en Descargas')}<label class="lr">${ico('ul')}<div><b>Restaurar copia</b><small>Combina el archivo con tus discos actuales. Sirve también para pasar la colección entre móvil y PC.</small></div><input type="file" id="bi" accept=".json,application/json" hidden></label></div>`)
+    + set('Recordatorio', '', `<div class="gc">${swP('bkRemind', 'Recordarme hacer copia', 'Aviso en Colección si pasan 30 días sin copia')}</div>`)
+    + set('Exportar', 'Para abrir en otras aplicaciones.', `<div class="lrs">${lr('csv', 'doc', 'Colección en CSV', 'Para Excel o Google Sheets')}</div>`)
+    + set('Limpieza', 'Estas acciones no se pueden deshacer.', `<div class="lrs">${lr('cw', 'star', 'Vaciar deseados', plural(wish().length, 'disco deseado', 'discos deseados'))}${lr('wipe', 't', 'Borrar toda la colección', 'Borra todos los discos de este navegador', 'dg')}</div>`);
+}
+function tabAv() {
+  const inst = isApp() ? set('Instalar la app', 'Ya la estás usando instalada: se abre desde su icono y funciona sin conexión (buscar discos necesita internet).', '')
+    : ipr ? set('Instalar la app', 'Ábrela como una app más: desde su icono, a pantalla completa y sin conexión. El icono toma el color que tengas ahora en Apariencia.', `<div class="lrs">${lr('insb', 'dl', 'Instalar Musicahz', 'Se añade a tu pantalla de inicio')}</div>`)
+    : isIOS() ? set('Instalar la app', 'En iPhone y iPad: pulsa <b>Compartir</b> (el cuadrado con la flecha) y elige <b>Añadir a pantalla de inicio</b>.', '')
+    : set('Instalar la app', 'Si no sale el botón, usa el menú ⋮ de Chrome → <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.', '');
+  $('#mc').innerHTML = set('Novedades', `Lo nuevo en la versión <b>${esc(VER)}</b>, la que tienes.`, `<ul class="nvl">${CHANGES[0][1].map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="lrs">${lr('chg', 'gift', 'Ver todas las versiones', `${plural(CHANGES.length, 'versión', 'versiones')} desde la primera`)}</div>`)
+    + inst
+    + set('Actualizaciones', `La app busca versiones nuevas sola y te avisa; se instalan en un segundo sin perder nada.`, `<div class="lrs">${lr('chk', 'r', 'Buscar actualizaciones ahora', '')}</div>`)
+    + set('Almacenamiento', '', `<div class="gc" id="stg"><div class="row"><div><small>Calculando…</small></div></div></div>`)
+    + `<details class="set"><summary style="font:600 15px Inter,sans-serif;cursor:pointer">Registro de actividad</summary><p style="margin:6px 0 4px;font-size:13px;color:var(--mu)">Errores de conexión con MusicBrainz, cámara y guardado. «Copiar» lo prepara en texto para enviarlo.</p><div class="lgl">${LG.length ? LG.map(x => `<div>${esc(new Date(x.t).toLocaleString('es-ES'))} · ${esc(x.m)}</div>`).join('') : '<div>Sin incidencias.</div>'}</div><div class="brow"><button class="btn sm g" id="lgc">Copiar</button><button class="btn sm g" id="lgx">Vaciar</button></div></details>`
+    + set('Restablecer', 'No toca tus discos.', `<div class="lrs">${lr('rp', 'cog', 'Restablecer ajustes', 'Tema, color, texto, tiendas y opciones a sus valores iniciales')}</div>`)
+    + `<div class="abt"><div class="logo" role="img" aria-label="Musicahz"><svg class="lgi" aria-hidden="true"><use href="#logo-mark"/></svg><span class="lw" aria-hidden="true">musica<em>hz</em></span><svg class="lp" viewBox="0 0 44 24" aria-hidden="true"><path d="M1 13H13L17 2L23 21L27 8L30 13H43"/></svg></div><span>Diseñado y creado por <strong>Krahz</strong></span><button class="lnk" data-chg>Novedades de la versión ${esc(VER)}</button><p class="muted">Versión ${VER} · Datos de <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a> (CC0) · Portadas de <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a></p></div>`;
+  (async () => {
+    const rows = [['Discos', `${have().length} en la colección · ${wish().length} deseados`]];
+    try { const e = await navigator.storage.estimate(); rows.push(['Espacio usado', e.usage < 1048576 ? Math.max(1, Math.round(e.usage / 1024)) + ' KB' : (e.usage / 1048576).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' MB']); } catch (x) {}
+    try { const p = await navigator.storage.persisted(); rows.push(['Protección contra borrado automático', p ? 'Activada' : 'No concedida por el navegador (instalar la app ayuda)']); } catch (x) {}
+    const g = $('#stg'); if (g) g.innerHTML = rows.map(([a, b]) => `<div class="row"><div><small>${a}</small><b style="white-space:normal">${esc(b)}</b></div></div>`).join('');
+  })();
+}
+const CHANGES = [
+  [VER, ['Al instalar la app, su icono toma el color que tengas en ese momento (como Noticiahz)', 'Texto un poco más pequeño por defecto: el antiguo «Pequeño» es ahora «Normal»']],
+  ['2026-12-03-1', ['Novedades a la vista en Ajustes → Avanzado, con lo nuevo de tu versión', 'Después de cada actualización se enseña qué ha cambiado']],
+  ['2026-12-03-0', ['Ahora es Musicahz: sirve para cualquier música, no solo rap', 'Nueva sección Deseados con enlaces para buscar cada disco en Discogs, Todocoleccion, Wallapop, eBay, Amazon y Bandcamp (se eligen en Ajustes → Tiendas)', 'Género de cada disco: filtro en Colección y gráfico en Estadísticas', 'Ajustes con pestañas: apariencia y color, colección y etiquetas, tiendas, copias y avanzado', 'Se instala como app, abre sin conexión y avisa cuando hay versión nueva', 'Al eliminar un disco se puede deshacer']],
+  ['Rapcolection', ['Primera versión: colección con portadas, búsqueda en MusicBrainz por nombre, artista y código de barras, ediciones, marcas y estadísticas']],
+];
+const showChanges = () => ask({ title: 'Novedades', ok: 'Cerrar', single: 1, html: `<div class="chgl">${CHANGES.map(([v, t], i) => `<section><h4>${esc(v)}${i === 0 ? ' <small>· la que tienes</small>' : ''}</h4><ul>${t.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>` });
+
+/* ---------- Actualizaciones (como Noticiahz) ---------- */
+const swOK = 'serviceWorker' in navigator && window.isSecureContext;
+const newer = (a, b) => { const x = a.split(/[-.]/).map(Number), y = b.split(/[-.]/).map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
+let newVer = '', dismissed = '', lastChk = 0;
+function chk(force) {
+  if (!/^https?:$/.test(location.protocol) || (force !== true && (document.hidden || Date.now() - lastChk < 6e5))) return Promise.resolve(null);
+  lastChk = Date.now();
+  return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
+    v = (v || '').trim();
+    if (/^\d{4}-\d\d-\d\d-[\d.]+$/.test(v) && newer(v, VER)) { newVer = v; if (force === true || v !== dismissed) { $('#vnv').innerHTML = `Versión <span class="nw">${esc(v)}</span> · ahora tienes la <span class="nw">${esc(VER)}</span><br>Tarda un segundo y no pierdes nada.`; $('#vnb').hidden = false; } navigator.serviceWorker?.getRegistration().then(r => r && r.update()).catch(() => {}); return v; }
+    return null;
+  }).catch(() => null);
+}
+$('#vnx').onclick = () => { dismissed = newVer; $('#vnb').hidden = true; };
+$('#vng').onclick = async () => {
+  if (busy()) return toast('Primero cierra lo que tienes abierto');
+  const b = $('#vng'); b.disabled = true; b.classList.add('spin'); b.innerHTML = `${ico('r')}Actualizando…`;
+  if (swOK) { try { const r = await navigator.serviceWorker.getRegistration(); if (r) { await r.update(); await new Promise(res => { const t = setTimeout(res, 15000); navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(t); res(); }, { once: true }); if (!r.installing && !r.waiting) { clearTimeout(t); res(); } }); } } catch (e) {} }
+  location.reload();
+};
+setTimeout(chk, 2500); document.addEventListener('visibilitychange', () => chk()); setInterval(chk, 18e5);
+{ const prev = ls.get('mz_ver', null); ls.set('mz_ver', VER); if (prev && prev !== VER) setTimeout(() => { if (busy()) return toast(`Musicahz actualizada a la versión ${VER}`); ask({ title: `Musicahz actualizada`, ok: 'Entendido', single: 1, html: `<p style="margin:0 0 10px;color:var(--mu)">Ya tienes la versión ${esc(VER)}. Lo nuevo:</p><ul class="nvl" style="margin-bottom:16px">${CHANGES[0][1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` }); }, 900); }
+if (swOK) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => log('Service worker: ' + e.message)));
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,[data-close],[data-closeset],[data-askno]'); if (!t) return;
+  const D = t.dataset;
+  if ('askno' in D) return closeAsk(false);
+  if ('close' in D) { stopScan(); return closeSheet(); }
+  if ('closeset' in D) return closeSettings();
+  if (t.id === 'st' || t.id === 'st2') return openSettings();
+  if (t.id === 'th') { setP({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }); if (tab === 'ap' && $('#md').classList.contains('show')) tabAp(); return; }
+  if (D.tab) { tab = D.tab; return drawTab(); }
+  if (D.v !== undefined && t.closest('[data-pseg]')) { const k = t.closest('[data-pseg]').dataset.pseg, raw = D.v; setP({ [k]: isNaN(+raw) ? raw : +raw }); t.parentNode.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); }); if (k !== 'theme' && k !== 'fs') toast('Guardado'); return; }
+  if (D.open) { if ($('#modal').innerHTML) doCloseSheet(); return openDisc(D.open); }
+  if (D.got) { const d = byId(D.got); d.estado = 'tengo'; d.added = today(); await save(); render(); toast(`«${d.title}» pasa a tu colección`); return openDisc(d.id); }
+  if (D.lay) { setP({ layout: D.lay }); return vCol(); }
+  if (D.flag) { st.flags.has(D.flag) ? st.flags.delete(D.flag) : st.flags.add(D.flag); return vCol(); }
+  if (D.fmt) { st.fmt = st.fmt === D.fmt ? '' : D.fmt; return vCol(); }
+  if (D.tag !== undefined && t.classList.contains('chip')) { st.tag = st.tag === D.tag ? '' : D.tag; return vCol(); }
+  if (t.id === 'clr') { st.q = ''; st.flags.clear(); st.fmt = ''; st.tag = ''; st.gen = ''; return vCol(); }
+  if (D.mode) { stopScan(); st.addMode = D.mode; st.err = ''; ls.set('mz_add', D.mode); return vAdd(); }
+  if (D.art) return loadArtist(D.art, D.name);
+  if (D.add || D.want) { const r = findRes(D.add || D.want); if (!r) return; if (D.want) return addDisc(r, 'deseo'); if (r.rel || !r.rg || !P.askEd) return addDisc(r, 'tengo'); return pickEdition(r); }
+  if (t.id === 'man') return manualAdd();
+  if (t.id === 'scan') return startScan();
+  if (t.id === 'bkg' || t.id === 'bx') { backup(); if (t.id === 'bkg') vCol(); else tabDatos(); return; }
+  if (t.id === 'bkz') { ls.set('mz_bkz', Date.now() + 7 * 864e5); return vCol(); }
+  if (t.id === 'bs') { if (await shareBk()) tabDatos(); return; }
+  if (t.id === 'insb') return install();
+  if (t.id === 'insz') { ls.set('mz_iz', Date.now() + 14 * 864e5); return vCol(); }
+  if (t.id === 'csv') return dl(`musicahz-${today()}.csv`, toCsv(), 'text/csv');
+  if (t.id === 'cw') { const n = wish().length; if (!n) return toast('No hay deseados'); if (await ask({ title: '¿Vaciar deseados?', text: `Se quitarán ${plural(n, 'disco deseado', 'discos deseados')}. Tu colección no se toca.`, ok: 'Vaciar', danger: true })) { discos = have(); await save(); tabDatos(); toast('Deseados vaciados'); } return; }
+  if (t.id === 'wipe') {
+    if (!(await ask({ title: '¿Borrar toda la colección?', text: `Se borrarán los ${discos.length} discos de este navegador. No se puede deshacer.\n\nSi quieres conservarlos, haz antes una copia.`, ok: 'Continuar', danger: true }))) return;
+    if (!(await ask({ title: '¿Seguro del todo?', text: 'Es la última pregunta. Después no hay forma de recuperarlos.', ok: 'Borrar definitivamente', cancel: 'No, volver', danger: true }))) return toast('No se ha borrado nada');
+    discos = []; await save(); tabDatos(); toast('Colección borrada'); return;
+  }
+  if (D.tren) { const n = await ask({ title: 'Renombrar etiqueta', ok: 'Guardar', input: 1, value: D.tren }); if (!n) return; const nn = n.toLowerCase(); discos.forEach(d => { if ((d.tags || []).includes(D.tren)) d.tags = [...new Set(d.tags.map(x => x === D.tren ? nn : x))]; }); await save(); tabCo(); return toast('Etiqueta renombrada'); }
+  if (D.tdel) { if (!(await ask({ title: `¿Quitar #${D.tdel}?`, text: 'Se quita de todos los discos. Los discos no se borran.', ok: 'Quitar', danger: true }))) return; discos.forEach(d => { d.tags = (d.tags || []).filter(x => x !== D.tdel); }); if (st.tag === D.tdel) st.tag = ''; await save(); tabCo(); return toast('Etiqueta quitada'); }
+  if (t.id === 'chk') { t.querySelector('b').textContent = 'Buscando…'; const v = await chk(true); t.querySelector('b').textContent = 'Buscar actualizaciones ahora'; if (!v) toast(/^https?:$/.test(location.protocol) ? 'Tienes la última versión' : 'Solo funciona con la app publicada'); return; }
+  if (t.id === 'chg' || 'chg' in D) return showChanges();
+  if (t.id === 'lgc') { const txt = `Musicahz ${VER} · ${new Date().toLocaleString('es-ES')}\n` + LG.map(x => `${new Date(x.t).toLocaleString('es-ES')} · ${x.m}`).join('\n'); try { await navigator.clipboard.writeText(txt); toast('Registro copiado'); } catch (er) { toast('El navegador no deja copiar'); } return; }
+  if (t.id === 'lgx') { LG.length = 0; ls.set('mz_lg', LG); return tabAv(); }
+  if (t.id === 'rp') { if (!(await ask({ title: '¿Volver a los ajustes iniciales?', text: 'Tema, color, tamaño de letra, tiendas y opciones. Tus discos no se tocan.', ok: 'Restablecer' }))) return; P = JSON.parse(JSON.stringify(DEF)); setP({}); tabAv(); return toast('Ajustes restablecidos'); }
+});
+document.addEventListener('submit', e => { if (e.target.id !== 'fs') return; e.preventDefault(); const a = $('#fa').value.trim(), b = $('#fb')?.value.trim() || ''; if (!a && !b) return $('#fa').focus(); search(a, b); });
+document.addEventListener('input', e => { if (e.target.id === 'q') { st.q = e.target.value; const pos = e.target.selectionStart; clearTimeout(st.qt); st.qt = setTimeout(() => { vCol(); const i = $('#q'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 200); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'sort') { st.sort = t.value; ls.set('mz_sort', t.value); vCol(); }
+  if (t.id === 'gen') { st.gen = t.value; vCol(); }
+  if (t.dataset.psw) { setP({ [t.dataset.psw]: t.checked }); toast('Guardado'); }
+  if (t.dataset.shop) { P.shops[t.dataset.shop] = t.checked; setP({}); toast('Guardado'); }
+  if (t.id === 'bi' && t.files[0]) importFile(t.files[0]);
+  if (t.id === 'ph' && t.files[0]) scanPhoto(t.files[0]);
+});
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#askw').innerHTML) closeAsk(false); else if ($('#modal').innerHTML) { stopScan(); closeSheet(); } else if ($('#md').classList.contains('show')) closeSettings(); });
+addEventListener('hashchange', () => { stopScan(); if ($('#modal').innerHTML) doCloseSheet(); route(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (P.theme === 'auto') look(); });
+addEventListener('error', e => log('Error: ' + (e.message || e)));
+addEventListener('unhandledrejection', e => log('Error: ' + (e.reason?.message || e.reason)));
+
+(async () => {
+  await DB.open(); discos = (await DB.get('discos')) || [];
+  if (!DB.db) log('IndexedDB no disponible: se usa almacenamiento de reserva');
+  look(); route();
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "id": "./",
+  "name": "Musicahz",
+  "short_name": "Musicahz",
+  "description": "Tu colección física de discos: consulta, marca y clasifica, con datos de MusicBrainz.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#c75c05",
+  "categories": [
+    "music",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "ic/naranja-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ic/naranja-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ic/naranja-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Añadir disco",
+      "short_name": "Añadir",
+      "url": "./#anadir",
+      "icons": [
+        {
+          "src": "ic/naranja-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Deseados",
+      "short_name": "Deseados",
+      "url": "./#deseados",
+      "icons": [
+        {
+          "src": "ic/naranja-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://musicahz.pages.dev/manifest.webmanifest"
+    }
+  ]
+}

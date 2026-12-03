@@ -1,0 +1,174 @@
+// Prueba de humo de Musicahz: arranca la app en un navegador real (móvil y PC) con MusicBrainz simulado
+// y comprueba que lo principal funciona. Si algo falla, el flujo de GitHub no publica.
+// Uso: node tests/smoke.cjs   (PW_EXE=/ruta/chromium opcional; SHOTS=carpeta para guardar capturas)
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const SITE = path.join(__dirname, '..', 'site'), BASE = 'http://app.test/';
+const MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', txt: 'text/plain' };
+const VER = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8').match(/const VER = '([^']+)'/)[1];
+const RG = '11111111-1111-1111-1111-111111111111', RG2 = '33333333-3333-3333-3333-333333333333', REL = '22222222-2222-2222-2222-222222222222';
+const AC = [{ name: 'Kase.O', joinphrase: '', artist: { id: 'a1', name: 'Kase.O' } }];
+const rg = (id, t, y) => ({ id, title: t, 'primary-type': 'Album', 'secondary-types': [], 'first-release-date': y, 'artist-credit': AC });
+const MBR = [
+  ['release-group?query', { 'release-groups': [rg(RG, 'El círculo', '2016-02-12'), rg(RG2, 'Mazas y catapultas', '2013')] }],
+  ['release-group?artist', { 'release-group-count': 2, 'release-groups': [rg(RG, 'El círculo', '2016-02-12'), rg(RG2, 'Mazas y catapultas', '2013')] }],
+  ['release-group/', { genres: [{ name: 'hip hop', count: 3 }, { name: 'spanish hip hop', count: 2 }] }],
+  ['release?release-group', { releases: [{ id: REL, title: 'El círculo', date: '2016-02-12', country: 'ES', barcode: '8435008881234', media: [{ format: '12" Vinyl' }], 'label-info': [{ label: { name: 'Boa' }, 'catalog-number': 'BOA-1' }] }] }],
+  ['release?query', { releases: [{ id: REL, title: 'El círculo', date: '2016-02-12', country: 'ES', barcode: '8435008881234', media: [{ format: 'CD' }], 'release-group': { id: RG, 'primary-type': 'Album', 'first-release-date': '2016' }, 'artist-credit': AC }] }],
+  ['release/', { media: [{ format: 'CD', position: 1, tracks: [{ number: '1', title: 'Intro', length: 95000 }, { number: '2', title: 'Esto no para', length: 240000 }] }] }],
+  ['artist?', { artists: [{ id: 'a1', name: 'Kase.O', country: 'ES', type: 'Person' }] }],
+];
+const fails = [];
+const ok = (cond, msg) => { if (!cond) fails.push(msg); console.log((cond ? '  ✓ ' : '  ✗ ') + msg); };
+let remoteVer = VER;
+
+// _worker.js: sirve el manifest del color guardado en la cookie mz_ic (como Noticiahz)
+async function workerTest() {
+  console.log('\n== worker');
+  const w = (await import(require('url').pathToFileURL(path.join(SITE, '_worker.js')).href)).default;
+  const env = { ASSETS: { fetch: async q => new Response(fs.readFileSync(path.join(SITE, new URL(q.url).pathname))) } };
+  const get = async c => JSON.parse(await (await w.fetch(new Request('https://app.test/manifest.webmanifest', { headers: c ? { Cookie: c } : {} }), env)).text()).icons[0].src;
+  const r = [await get('mz_ic=violeta; mz_icl=1'), await get(''), await get('mz_ic=x../')];
+  ok(r[0] === 'ic/violeta-192.png' && r[1] === 'icon-192.png' && r[2] === 'icon-192.png', `el manifest lleva el icono del color guardado (${r.join(', ')})`);
+  ok(JSON.parse(fs.readFileSync(path.join(SITE, '_routes.json'), 'utf8')).include.includes('/manifest.webmanifest'), '_routes.json pasa el manifest por el worker');
+  const miss = fs.readdirSync(SITE).filter(f => /^manifest.*\.webmanifest$/.test(f)).flatMap(f => JSON.parse(fs.readFileSync(path.join(SITE, f), 'utf8')).icons.map(i => i.src)).filter(s => !fs.existsSync(path.join(SITE, s)));
+  ok(!miss.length, 'todos los iconos de los manifests existen' + (miss.length ? ': ' + miss.join(', ') : ''));
+}
+
+async function run(browser, label, viewport, mobile) {
+  console.log(`\n== ${label}`);
+  const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block', locale: 'es-ES' });
+  const p = await ctx.newPage(), errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.route('**/*', r => {
+    const u = r.request().url();
+    if (u.startsWith(BASE)) {
+      let f = new URL(u).pathname.slice(1) || 'index.html';
+      if (f === 'version.txt') return r.fulfill({ status: 200, contentType: 'text/plain', body: remoteVer });
+      const fp = path.join(SITE, f);
+      if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' });
+      return r.fulfill({ status: 200, contentType: MIME[f.split('.').pop()] || 'application/octet-stream', body: fs.readFileSync(fp) });
+    }
+    if (u.includes('musicbrainz.org/ws/2/')) { const k = u.split('/ws/2/')[1]; const m = MBR.find(([pfx]) => k.startsWith(pfx)); return r.fulfill(m ? { status: 200, contentType: 'application/json', body: JSON.stringify(m[1]) } : { status: 404, body: '' }); }
+    return r.fulfill({ status: 404, body: '' }); // portadas, fuentes y demás: sin red
+  });
+  const shot = n => process.env.SHOTS && p.screenshot({ path: path.join(process.env.SHOTS, `${label}-${n}.png`) });
+  await p.goto(BASE);
+  await p.waitForSelector('text=Empieza por el primer disco');
+  ok(true, 'abre con la colección vacía');
+  await shot('0');
+
+  // Añadir por nombre, con edición
+  await p.click('a[href="#anadir"] >> visible=true');
+  await p.fill('#fa', 'El circulo'); await p.click('#fs button');
+  await p.waitForSelector('[data-add]');
+  ok(await p.locator('#out .row').count() === 2, 'busca por nombre en MusicBrainz');
+  await shot('1');
+  await p.locator('[data-add]').first().click();
+  await p.waitForSelector('text=12" Vinyl');
+  await p.click('[data-ed="0"]');
+  await p.waitForSelector('.own');
+  ok(true, 'elige la edición y añade el disco');
+  // Deseado desde los resultados
+  await p.locator('[data-want]').first().click();
+  await p.waitForFunction(() => document.querySelectorAll('#out .own').length === 2);
+  ok(true, 'añade a deseados con la ★');
+  // Código de barras y artista
+  await p.click('[data-mode=barras]'); await p.fill('#fa', '8435008881234'); await p.click('#fs button');
+  await p.waitForSelector('#out .own');
+  ok(true, 'reconoce por código de barras un disco que ya tienes');
+  await p.click('[data-mode=artista]'); await p.fill('#fa', 'Kase.O'); await p.click('#fs button');
+  await p.click('[data-art]'); await p.waitForSelector('text=tienes o quieres 2');
+  ok(true, 'muestra la discografía del artista marcando lo que tienes');
+
+  // Colección
+  await p.goto(BASE + '#coleccion'); await p.waitForSelector('[data-open]');
+  await p.waitForTimeout(1300); // géneros de MusicBrainz (cola de 1/s)
+  await p.goto(BASE + '#stats'); await p.goto(BASE + '#coleccion'); await p.waitForSelector('[data-open]');
+  ok(await p.locator('#gen option').count() === 2, 'rellena el género desde MusicBrainz y aparece el filtro');
+  await shot('2');
+  await p.locator('[data-open]').first().click();
+  await p.click('[data-mk=fav]'); await p.click('[data-rate="4"]');
+  await p.click('#ldtrk'); await p.waitForSelector('text=Esto no para');
+  ok(true, 'ficha: marcas, valoración y canciones');
+  await shot('3');
+  await p.keyboard.press('Escape');
+  await p.click('[data-flag=fav]'); ok(await p.locator('#res [data-open]').count() === 1, 'filtra favoritos');
+  await p.click('[data-flag=fav]');
+
+  // Deseados con tiendas
+  await p.goto(BASE + '#deseados'); await p.waitForSelector('.shop');
+  const hrefs = await p.locator('.wr .shop').evaluateAll(a => a.map(x => x.href));
+  ok(hrefs.length === 5 && hrefs.some(h => h.includes('todocoleccion.net') && h.includes('Mazas')), `enlaces de compra en deseados (${hrefs.length})`);
+  await shot('4');
+  await p.click('[data-got]'); await p.waitForSelector('.sheet');
+  await p.keyboard.press('Escape');
+  await p.goto(BASE + '#coleccion'); await p.waitForSelector('[data-open]');
+  ok(await p.locator('#res [data-open]').count() === 2, '«Ya lo tengo» lo pasa a la colección');
+
+  // Eliminar y deshacer
+  await p.locator('#res [data-open]').first().click(); await p.click('#del');
+  await p.waitForSelector('#undo:not([hidden])');
+  ok(await p.locator('#res [data-open]').count() === 1, 'elimina un disco');
+  await p.click('#undo button');
+  ok(await p.locator('#res [data-open]').count() === 2, 'deshacer lo recupera');
+
+  // Ajustes
+  await p.click(mobile ? '#st2' : '#st'); await p.waitForSelector('#md.show');
+  ok(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--fs').trim()) === '0.9', 'tamaño de texto normal = 0.9');
+  await p.click('[data-sw="4"]');
+  ok(await p.evaluate(() => !!document.getElementById('acs')), 'cambia el color de la app');
+  ok((await ctx.cookies()).some(c => c.name === 'mz_ic' && c.value === 'violeta'), 'el color elegido queda para el icono al instalar');
+  await shot('5');
+  await p.click('[data-tab=ti]'); await p.click('[data-shop=bandcamp] >> xpath=..');
+  await p.click('[data-tab=co]'); ok(await p.locator('[data-tren]').count() === 2, 'gestiona etiquetas');
+  await p.click('[data-tab=da]'); ok(await p.locator('#bx').count() === 1, 'pestaña Datos con copia de seguridad');
+  await p.click('[data-tab=av]'); await p.waitForSelector('text=Diseñado y creado por');
+  await p.click('#chg'); await p.waitForSelector('.chgl'); await p.click('#askok');
+  ok(true, 'Avanzado: versión, novedades y registro');
+  await shot('6');
+  await p.keyboard.press('Escape');
+  ok(!(await p.locator('#md.show').count()), 'Escape cierra Ajustes');
+  await p.goto(BASE + '#deseados');
+  // Ya no hay deseados (pasó a la colección): añadir uno a mano para ver Bandcamp
+  await p.goto(BASE + '#anadir'); await p.click('#man'); await p.fill('#mt', 'Disco raro'); await p.fill('#ma', 'Grupo local'); await p.click('#mes [data-v=deseo]'); await p.click('#mf .btn.full');
+  await p.waitForSelector('#buy:not([hidden]) .shop');
+  ok(await p.locator('#buy .shop').count() === 6, 'añadir a mano como deseado, con Bandcamp activado');
+  await p.keyboard.press('Escape');
+
+  // Aviso de versión nueva
+  remoteVer = '2099-01-01-0';
+  await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await p.reload(); await p.waitForSelector('#vnb:not([hidden])', { timeout: 6000 });
+  ok(true, 'avisa cuando hay versión nueva');
+  remoteVer = VER;
+
+  // Tras actualizar se enseñan las novedades
+  await p.evaluate(() => localStorage.setItem('mz_ver', '"2026-01-01-0"'));
+  await p.goto(BASE + '#coleccion'); await p.reload(); await p.waitForSelector('text=Musicahz actualizada');
+  ok(await p.locator('.askd .nvl li').count() > 0, 'después de actualizar enseña las novedades');
+  await p.click('#askok');
+  await p.click(mobile ? '#st2' : '#st'); await p.click('[data-tab=av]');
+  ok(await p.locator('#mc .nvl li').count() > 0, 'Novedades a la vista en Ajustes → Avanzado');
+  await p.keyboard.press('Escape');
+  // Persistencia y modo oscuro
+  await p.goto(BASE + '#coleccion'); await p.reload(); await p.waitForSelector('[data-open]');
+  ok(await p.locator('#res [data-open]').count() === 2, 'los datos siguen tras recargar');
+  await p.click('#th'); ok(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'modo oscuro');
+  await shot('7');
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nada se sale de la pantalla');
+  ok(!errs.length, 'sin errores de JavaScript' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await ctx.close();
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.PW_EXE || undefined });
+  try {
+    await workerTest();
+    await run(browser, 'movil', { width: 380, height: 800 }, true);
+    await run(browser, 'pc', { width: 1280, height: 860 }, false);
+  } catch (e) { fails.push('La prueba se interrumpió: ' + e.message); console.log(e); }
+  await browser.close();
+  console.log(fails.length ? `\nFALLA: ${fails.length}\n- ${fails.join('\n- ')}` : '\nTodo correcto');
+  process.exit(fails.length ? 1 : 0);
+})();
