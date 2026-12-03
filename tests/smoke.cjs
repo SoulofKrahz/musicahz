@@ -12,7 +12,7 @@ const rg = (id, t, y, ty = 'Album') => ({ id, title: t, 'primary-type': ty, 'sec
 const MBR = [
   ['release-group?query', { count: 30, 'release-groups': [rg(RG, 'El círculo', '2016-02-12'), rg(RG2, 'Mazas y catapultas', '2013'), rg('44444444-4444-4444-4444-444444444444', 'Repartiendo arte', '2001', 'EP'), rg('55555555-5555-5555-5555-555555555555', 'Triple XXX', '2006', 'Single')] }],
   ['release-group?artist', { 'release-group-count': 2, 'release-groups': [rg(RG, 'El círculo', '2016-02-12'), rg(RG2, 'Mazas y catapultas', '2013')] }],
-  ['release-group/', { genres: [{ name: 'hip hop', count: 3 }, { name: 'spanish hip hop', count: 2 }] }],
+  ['release-group/', { genres: [{ name: 'hip hop', count: 3 }, { name: 'spanish hip hop', count: 2 }], relations: [{ url: { resource: 'https://www.discogs.com/master/777-Kase-O-Mazas' } }] }],
   ['release?release-group', { releases: [{ id: REL, title: 'El círculo', date: '2016-02-12', country: 'ES', barcode: '8435008881234', media: [{ format: '12" Vinyl' }], 'label-info': [{ label: { name: 'Boa' }, 'catalog-number': 'BOA-1' }] }] }],
   ['release?query', { releases: [{ id: REL, title: 'El círculo', date: '2016-02-12', country: 'ES', barcode: '8435008881234', media: [{ format: 'CD' }], 'release-group': { id: RG, 'primary-type': 'Album', 'first-release-date': '2016' }, 'artist-credit': AC }] }],
   ['release/', { media: [{ format: 'CD', position: 1, tracks: [{ number: '1', title: 'Intro', length: 95000 }, { number: '2', title: 'Esto no para', length: 240000 }] }] }],
@@ -20,7 +20,7 @@ const MBR = [
 ];
 const fails = [];
 const ok = (cond, msg) => { if (!cond) fails.push(msg); console.log((cond ? '  ✓ ' : '  ✗ ') + msg); };
-let remoteVer = VER;
+let remoteVer = VER; const DG = [];
 
 // _worker.js: sirve el manifest del color guardado en la cookie mz_ic (como Noticiahz)
 async function workerTest() {
@@ -49,6 +49,7 @@ async function run(browser, label, viewport, mobile) {
       if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' });
       return r.fulfill({ status: 200, contentType: MIME[f.split('.').pop()] || 'application/octet-stream', body: fs.readFileSync(fp) });
     }
+    if (u.startsWith('https://api.discogs.com/')) { DG.push(u); const b = u.includes('/masters/777') ? { num_for_sale: 5, lowest_price: 9 } : u.includes('marketplace/stats/') ? { num_for_sale: 8, lowest_price: { value: 12.5, currency: 'EUR' } } : null; return r.fulfill(b ? { status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(b) } : { status: 404, body: '' }); }
     if (u.includes('musicbrainz.org/ws/2/')) { const k = u.split('/ws/2/')[1]; const m = MBR.find(([pfx]) => k.startsWith(pfx)); return r.fulfill(m ? { status: 200, contentType: 'application/json', body: JSON.stringify(m[1]) } : { status: 404, body: '' }); }
     return r.fulfill({ status: 404, body: '' }); // portadas, fuentes y demás: sin red
   });
@@ -104,10 +105,12 @@ async function run(browser, label, viewport, mobile) {
 
   // Deseados con tiendas
   await p.goto(BASE + '#deseados'); await p.waitForSelector('.wl summary');
-  await p.click('.wl summary'); await p.waitForSelector('.wl details[open] .shop');
-  const hrefs = await p.locator('.wl details[open] .shop').evaluateAll(a => a.map(x => x.href));
+  await p.click('.wl summary'); await p.waitForSelector('.wl details[open] .sl');
+  await p.waitForFunction(() => /a la venta/.test(document.querySelector('[data-dg] .sd')?.textContent || ''), null, { timeout: 8000 });
+  ok((await p.locator('[data-dg] .sd').innerText()).includes('5 copias a la venta') && (await p.getAttribute('[data-dg]', 'href')).includes('master_id=777'), 'precio de Discogs: copias a la venta y enlace a sus ofertas');
+  const hrefs = await p.locator('.wl details[open] .sl').evaluateAll(a => a.map(x => x.href));
   ok(await p.locator('.wl details[open] .wg h4').count() === 2, 'deseados: tiendas desplegables en Nuevo y Segunda mano');
-  ok(hrefs.length === 8 && hrefs.some(h => h.includes('todocoleccion.net') && h.includes('Mazas')) && hrefs.some(h => h.includes('fnac.es')), `enlaces de compra en deseados (${hrefs.length})`);
+  ok(hrefs.length === 7 && hrefs.some(h => h.includes('todocoleccion.net') && h.includes('Mazas')) && hrefs.some(h => h.includes('fnac.es')) && !hrefs.some(h => h.includes('casadellibro')), `enlaces de compra en deseados (${hrefs.length})`);
   await shot('4');
   await p.click('[data-got]'); await p.waitForSelector('.sheet');
   await p.keyboard.press('Escape');
@@ -140,11 +143,12 @@ async function run(browser, label, viewport, mobile) {
   await p.goto(BASE + '#deseados');
   // Ya no hay deseados (pasó a la colección): añadir uno a mano para ver Bandcamp
   await p.goto(BASE + '#anadir'); await p.click('#man'); await p.fill('#mt', 'Disco raro'); await p.fill('#ma', 'Grupo local'); await p.click('#mes [data-v=deseo]'); await p.click('#mf .btn.full');
-  await p.click('#buy summary'); await p.waitForSelector('#buy[open] .shop');
-  ok(await p.locator('#buy .shop').count() === 9, 'añadir a mano como deseado, con Bandcamp activado');
+  await p.click('#buy summary'); await p.waitForSelector('#buy[open] .sl');
+  ok(await p.locator('#buy .sl').count() === 8, 'añadir a mano como deseado, con Bandcamp activado');
   await p.keyboard.press('Escape');
 
   // Ajustes → Colección → Géneros: lista de discos sin género y abrir su ficha desde ahí
+  await p.goto(BASE + '#coleccion'); await p.locator('#res [data-open]').first().click(); await p.selectOption('#gsel', ''); await p.keyboard.press('Escape');
   await p.click(mobile ? '#st2' : '#st'); await p.click('[data-tab=co]');
   const sinG = await p.locator('.gsl [data-open]').count();
   ok(sinG >= 1, `lista los discos sin género (${sinG})`);
