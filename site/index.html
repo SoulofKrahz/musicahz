@@ -295,7 +295,7 @@ header{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;bac
 
 <script>
 {
-const VER = '2026-12-03-10';
+const VER = '2026-12-04-0';
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -339,7 +339,7 @@ const SHOPS = [
   ['milanuncios', 'Milanuncios', 'Anuncios de segunda mano', q => `https://www.milanuncios.com/anuncios/?s=${q}`, 'u'],
   ['ebay', 'eBay', 'Nuevo y usado, subastas', q => `https://www.ebay.es/sch/i.html?_nkw=${q}`, 'u'],
 ];
-const DEF = { fsv: 2, theme: 'auto', ah: null, as: null, fs: .9, rm: false, layout: 'grid', group: true, start: 'coleccion', defFormat: 'CD', autoTags: true, askEd: true, shops: { amazon: true, fnac: true, eci: true, mediamarkt: false, bandcamp: false, discogs: true, todocoleccion: true, wallapop: true, vinted: false, milanuncios: false, ebay: true }, shopFmt: true, dgPrice: true, bkRemind: true };
+const DEF = { fsv: 2, theme: 'auto', ah: null, as: null, fs: .9, rm: false, layout: 'grid', group: true, start: 'coleccion', defFormat: 'CD', autoTags: true, askEd: true, shops: { amazon: true, fnac: true, eci: true, mediamarkt: false, bandcamp: false, discogs: true, todocoleccion: true, wallapop: true, vinted: false, milanuncios: false, ebay: true }, shopFmt: true, dgPrice: true, dgToken: '', bkRemind: true };
 let P = { ...DEF, ...ls.get('mz_pf', {}) }; P.shops = { ...DEF.shops, ...(P.shops || {}) };
 if (P.fsv !== 2) { P.fs = { 0.9: .9, 1: .9, 1.12: 1, 1.25: 1.12 }[P.fs] || .9; P.fsv = 2; ls.set('mz_pf', P); } // escala nueva: el antiguo «Pequeño» es el «Normal»
 const PRE = [['Índigo', null, null], ['Esmeralda', 158, .9], ['Turquesa', 185, .85], ['Azul', 214, .9], ['Violeta', 272, .7], ['Rosa', 328, .75], ['Coral', 6, .85], ['Naranja', 27, .95], ['Ámbar', 42, .95], ['Grafito', 215, .12]];
@@ -377,21 +377,32 @@ const wish = () => discos.filter(d => d.estado === 'deseo');
 /* ---------- MusicBrainz: cola a 1 petición/segundo ---------- */
 const MB = 'https://musicbrainz.org/ws/2/';
 let last = 0, chain = Promise.resolve();
+// Las consultas por identificador (fichas de disco, artista y edición) apenas cambian: se guardan 14 días en el móvil
+// y no vuelven a pedirse. Las búsquedas siempre van a MusicBrainz.
+// Ritmo: 1 consulta cada 1,1 s; si MusicBrainz responde «saturado» (503), se va más despacio durante un rato
+// y se reintenta esperando cada vez más (3, 6 y 12 s).
+let gap = 1100, slowUntil = 0;
+const cacheable = (path, params) => path.includes('/') || (path === 'release' && params['release-group'] && !params.query) || (path === 'release-group' && params.artist);
 function mb(path, params = {}, stale) {
+  const u = new URL(MB + path); for (const k in params) u.searchParams.set(k, params[k]); u.searchParams.set('fmt', 'json');
+  const ck = cacheable(path, params) ? 'mb:' + u.pathname.slice(7) + u.search : '';
   const run = async () => {
     if (stale && stale()) throw Object.assign(new Error('superada'), { stale: 1 });
-    const wait = Math.max(0, last + 1100 - Date.now()); if (wait) await new Promise(r => setTimeout(r, wait));
-    const u = new URL(MB + path); for (const k in params) u.searchParams.set(k, params[k]); u.searchParams.set('fmt', 'json');
-    for (let i = 0; i < 3; i++) {
+    if (ck) { const c = await DB.get(ck); if (c && c.t > Date.now() - 14 * 864e5) return c.v; }
+    if (Date.now() > slowUntil) gap = 1100;
+    for (let i = 0; i < 4; i++) {
+      const wait = Math.max(0, last + gap - Date.now()); if (wait) await new Promise(x => setTimeout(x, wait));
+      if (stale && stale()) throw Object.assign(new Error('superada'), { stale: 1 });
       last = Date.now();
-      let r; try { r = await fetch(u, { headers: { Accept: 'application/json' } }); } catch (e) { log(`MusicBrainz sin conexión (${path.split('?')[0]})`); throw new Error(navigator.onLine ? 'No se pudo conectar con MusicBrainz' : 'Sin conexión: buscar discos necesita internet'); }
-      if (r.ok) return r.json();
+      let r; try { r = await fetch(u, { headers: { Accept: 'application/json' } }); } catch (e) { log(`MusicBrainz sin conexión (${path.split('/')[0]})`); throw new Error(navigator.onLine ? 'No se pudo conectar con MusicBrainz' : 'Sin conexión: buscar discos necesita internet'); }
+      if (r.ok) { const v = await r.json(); if (ck) DB.set(ck, { t: Date.now(), v }); return v; }
+      if (r.status === 503 || r.status === 429) { gap = 2500; slowUntil = Date.now() + 9e4; if (i < 3) { await new Promise(x => setTimeout(x, 3000 * 2 ** i)); continue; } break; }
       log(`MusicBrainz ${r.status} en ${path.split('/')[0]}`);
-      if (r.status === 503 || r.status === 429) { await new Promise(x => setTimeout(x, 2000 * (i + 1))); continue; }
       if (r.status === 404) throw new Error('No existe en MusicBrainz');
       throw Object.assign(new Error('MusicBrainz respondió ' + r.status), { code: r.status });
     }
-    throw new Error('MusicBrainz está saturado, prueba en unos segundos');
+    log(`MusicBrainz saturado en ${path.split('/')[0]} tras 4 intentos`);
+    throw Object.assign(new Error('MusicBrainz está saturado ahora mismo: prueba en un minuto'), { busy: 1 });
   };
   const p = chain.then(run, run); chain = p.catch(() => {}); return p;
 }
@@ -451,47 +462,66 @@ async function loadOfficial(d, root) {
 // se pide el precio más bajo en euros; sin edición, cuántas copias hay a la venta de todas sus ediciones. Sin envío.
 // Se guarda 12 h para no gastar el límite de Discogs (25 consultas/min sin cuenta).
 const DGC = ls.get('mz_dgc2', {});
-async function dgJson(path) { const r = await fetch('https://api.discogs.com/' + path, { headers: { Accept: 'application/json' } }); if (!r.ok) throw Object.assign(new Error('Discogs ' + r.status), { code: r.status }); return r.json(); }
+const dgHdr = () => P.dgToken ? { Authorization: 'Discogs token=' + P.dgToken } : {};
+async function dgJson(path) { const r = await fetch('https://api.discogs.com/' + path, { headers: { Accept: 'application/json', ...dgHdr() } }); if (!r.ok) throw Object.assign(new Error('Discogs ' + r.status), { code: r.status }); return r.json(); }
 const dgFind = (x, kind) => { const u = (x.relations || []).map(y => y.url?.resource || '').find(v => new RegExp('discogs\\.com/(?:[a-z]{2}/)?' + kind + '/').test(v)); const m = u && u.match(new RegExp(kind + '/(\\d+)')); return m ? m[1] : ''; };
-// Enlace a Discogs: en la edición elegida; en el disco (master); y si no, en sus primeras ediciones de MusicBrainz.
+const alnum = s => norm(s).replace(/[^\p{L}\p{N}]+/gu, '');
+// Con token: buscar el disco por nombre en Discogs (para los que MusicBrainz no enlaza). Se acepta si el título coincide.
+async function dgSearch(d) {
+  const q = encodeURIComponent(`${d.artist} ${d.title}`), t = alnum(d.title), a = alnum(d.artist).slice(0, 5);
+  for (const type of ['master', 'release']) {
+    const x = await dgJson(`database/search?q=${q}&type=${type}&per_page=8`);
+    const hit = (x.results || []).find(h => { const [ha, ...ht] = String(h.title || '').split(' - '); return alnum(ht.join(' - ')) === t && alnum(ha).includes(a); }) || (x.results || []).find(h => alnum(h.title).includes(t) && alnum(h.title).includes(a));
+    if (hit) return { [type === 'master' ? 'master' : 'rel']: String(hit.id), byName: true };
+  }
+  return {};
+}
+// Enlace a Discogs: en la edición elegida; en el disco (master); en sus ediciones de MusicBrainz; y, con token, por nombre.
 async function dgIds(d) {
-  if (d.dg && d.dg.v === 2 && (d.dg.rel || d.dg.master || d.dg.t > Date.now() - 3 * 864e5)) return d.dg;
-  const out = { v: 2, t: Date.now() };
+  const ok = d.dg && d.dg.v === 3 && (d.dg.rel || d.dg.master || (d.dg.t > Date.now() - 3 * 864e5 && (d.dg.tk || !P.dgToken)));
+  if (ok) return d.dg;
+  const out = { v: 3, t: Date.now(), tk: !!P.dgToken };
   if (d.rel) out.rel = dgFind(await mb('release/' + d.rel, { inc: 'url-rels' }), 'release');
   if (d.rg) out.master = dgFind(await mb('release-group/' + d.rg, { inc: 'url-rels' }), 'master');
   if (!out.rel && !out.master && d.rg) {
-    const L = ((await mb('release', { 'release-group': d.rg, limit: 25 })).releases || []).sort((a, b) => (a.status === 'Official' ? 0 : 1) - (b.status === 'Official' ? 0 : 1)).slice(0, 4);
-    for (const e of L) { const id = dgFind(await mb('release/' + e.id, { inc: 'url-rels' }), 'release'); if (id) { out.rel = id; out.relOf = [yr(e.date), e.country].filter(Boolean).join(' · '); out.relGuess = true; break; } }
+    let L;
+    try { L = (await mb('release', { 'release-group': d.rg, inc: 'url-rels', limit: 25 })).releases || []; }
+    catch (e) { if (e.code !== 400) throw e; L = []; }
+    for (const e of L) { const id = dgFind(e, 'release'); if (id) { out.rel = id; out.relOf = [yr(e.date), e.country].filter(Boolean).join(' · '); out.relGuess = true; break; } }
   }
-  log(`Discogs «${d.title}»: ${out.rel ? 'edición ' + out.rel : ''}${out.rel && out.master ? ' · ' : ''}${out.master ? 'master ' + out.master : ''}${!out.rel && !out.master ? 'MusicBrainz no tiene enlace a Discogs (ni en el disco ni en sus ediciones)' : ''}`);
+  if (!out.rel && !out.master && P.dgToken) { try { Object.assign(out, await dgSearch(d)); } catch (e) { log('Búsqueda en Discogs: ' + e.message); } }
+  log(`Discogs «${d.title}»: ${out.master ? 'disco ' + out.master : ''}${out.rel && out.master ? ' · ' : ''}${out.rel ? 'edición ' + out.rel : ''}${out.byName ? ' (encontrado por nombre)' : ''}${!out.rel && !out.master ? (P.dgToken ? 'no está en MusicBrainz ni aparece buscando en Discogs' : 'MusicBrainz no lo enlaza; con el token de Discogs se buscaría por nombre') : ''}`);
   d.dg = out; save(); return out;
 }
 const eur = v => (+v).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+const usd = v => (+v).toLocaleString('es-ES', { style: 'currency', currency: 'USD' });
 async function dgPrice(d) {
-  const c = DGC[d.id]; if (c && c.t > Date.now() - 12 * 36e5 && c.key === (d.rel || d.rg)) return c;
-  const ids = await dgIds(d), res = { t: Date.now(), key: d.rel || d.rg };
+  const key = (d.rel || d.rg || d.id) + (P.dgToken ? ':t' : ''), c = DGC[d.id]; if (c && c.t > Date.now() - 12 * 36e5 && c.key === key) return c;
+  const ids = await dgIds(d), res = { t: Date.now(), key, byName: !!ids.byName };
   if (!ids.rel && !ids.master) res.none = true;
-  if (ids.rel) {
-    const x = await dgJson(`marketplace/stats/${ids.rel}?curr_abbr=EUR`); res.nRel = x.num_for_sale || 0; res.price = x.lowest_price && x.lowest_price.currency === 'EUR' ? x.lowest_price.value : null; res.url = `https://www.discogs.com/sell/release/${ids.rel}?sort=price%2Casc`; res.guess = ids.relGuess ? ids.relOf || 'otra edición' : '';
-    if (!ids.master) { try { const y = await dgJson(`releases/${ids.rel}`); if (y.master_id) { ids.master = String(y.master_id); d.dg = ids; save(); } } catch (e) {} }
-  }
-  if (ids.master) { try { const x = await dgJson(`masters/${ids.master}`); res.n = x.num_for_sale || 0; res.url = `https://www.discogs.com/sell/list?master_id=${ids.master}&sort=price%2Casc`; res.all = true; } catch (e) { if (!ids.rel) throw e; } }
-  if (res.n == null) res.n = res.nRel || 0;
+  let relP = ids.rel, master = ids.master;
+  if (!master && ids.rel) { const x = await dgJson(`releases/${ids.rel}`); res.n = x.num_for_sale || 0; res.usd = x.lowest_price; res.url = `https://www.discogs.com/sell/release/${ids.rel}?sort=price%2Casc`; if (x.master_id) master = String(x.master_id); }
+  if (master) { const m = await dgJson(`masters/${master}`); res.n = m.num_for_sale || 0; res.all = true; res.usd = m.lowest_price ?? res.usd; res.url = `https://www.discogs.com/sell/list?master_id=${master}&sort=price%2Casc`; if (!relP && m.main_release) { relP = m.main_release; res.guess = 'principal'; } }
+  if (relP && relP === ids.rel && ids.relGuess) res.guess = ids.relOf || 'otra';
+  if (P.dgToken && relP) { try { const s2 = await dgJson(`marketplace/stats/${relP}?curr_abbr=EUR`); if (s2.lowest_price && s2.lowest_price.currency === 'EUR') { res.price = s2.lowest_price.value; res.nRel = s2.num_for_sale || 0; } } catch (e) { if (e.code === 401) res.badToken = true; else log('Precio Discogs: ' + e.message); } }
   DGC[d.id] = res; ls.set('mz_dgc2', DGC); return res;
 }
 async function loadPrice(d, root) {
   const a = root.querySelector(`[data-dg="${CSS.escape(d.id)}"]`); if (!a || !P.dgPrice || a.dataset.done) return; a.dataset.done = 1;
   const sd = a.querySelector('.sd');
-  if (!d.rg && !d.rel) { sd.textContent = 'Disco añadido a mano: abre Discogs para buscarlo'; return; }
+  if (!d.rg && !d.rel && !P.dgToken) { sd.textContent = 'Disco añadido a mano: abre Discogs para buscarlo'; return; }
   try {
     const p = await dgPrice(d);
-    if (p.none) { sd.textContent = 'MusicBrainz no lo enlaza con Discogs: abre su buscador'; return; }
+    if (p.none) { sd.textContent = P.dgToken ? 'No aparece en Discogs: abre su buscador' : 'Sin enlace a Discogs. Con tu token (Ajustes → Tiendas) se buscaría'; return; }
     a.href = p.url;
-    if (!p.n && !p.nRel) { sd.textContent = 'Ahora mismo nadie lo vende en Discogs'; a.classList.add('off'); return; }
-    const pr = p.price != null ? `<b class="pr">Desde ${esc(eur(p.price))}</b>${p.guess ? ` en la edición ${esc(p.guess)}` : ''}` : '';
-    const cnt = p.all ? `${plural(p.n, 'copia', 'copias')} a la venta entre todas sus ediciones` : `${plural(p.n, 'a la venta', 'a la venta')}`;
-    sd.innerHTML = pr ? `${pr} · ${cnt} · sin envío` : `<b class="pr">${cnt}</b> · toca para ver precios`;
-  } catch (e) { log('Precio Discogs: ' + e.message + (e.code ? '' : ' (¿bloqueado por el navegador?)')); sd.textContent = navigator.onLine ? 'No se pudo consultar el precio (mira Ajustes → Avanzado → Registro)' : 'Sin conexión'; }
+    if (!p.n) { sd.textContent = 'Ahora mismo nadie lo vende en Discogs'; a.classList.add('off'); return; }
+    const cnt = p.all ? `${plural(p.n, 'copia', 'copias')} a la venta entre sus ediciones` : `${plural(p.n, 'copia', 'copias')} a la venta`;
+    const where = p.guess === 'principal' ? ' en su edición principal' : p.guess ? ` en la edición ${esc(p.guess)}` : '';
+    const tail = (p.byName ? ' · encontrado por nombre' : '') + ' · sin envío';
+    if (p.price != null) sd.innerHTML = `<b class="pr">Desde ${esc(eur(p.price))}</b>${where} · ${cnt}${tail}`;
+    else if (p.usd) sd.innerHTML = `<b class="pr">Desde ${esc(usd(p.usd))}</b> · ${cnt}${tail}${p.badToken ? ' · <span style="color:var(--bad)">el token de Discogs no vale</span>' : P.dgToken ? '' : ' · en € con tu token'}`;
+    else sd.innerHTML = `<b class="pr">${cnt}</b>${tail} · toca para ver precios`;
+  } catch (e) { log('Precio Discogs: ' + e.message); sd.textContent = e.busy ? 'MusicBrainz está saturado: vuelve a abrirlo en un minuto' : e.code === 401 ? 'Discogs pide identificarse: añade tu token en Ajustes → Tiendas' : e.code === 429 ? 'Demasiadas consultas a Discogs: prueba en un minuto' : navigator.onLine ? 'No se pudo consultar el precio' : 'Sin conexión'; delete a.dataset.done; }
 }
 
 /* ---------- Navegación, capas y Atrás del móvil ---------- */
@@ -928,7 +958,7 @@ function vStats() {
 
 /* ---------- Copias de seguridad ---------- */
 const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); };
-const backupTxt = () => JSON.stringify({ app: 'musicahz', v: 1, ver: VER, fecha: today(), ajustes: P, grupos, webs, discos }, null, 1);
+const backupTxt = () => JSON.stringify({ app: 'musicahz', v: 1, ver: VER, fecha: today(), ajustes: { ...P, dgToken: undefined }, grupos, webs, discos }, null, 1);
 const bkName = () => `musicahz-${today()}.json`;
 const markBk = () => ls.set('mz_lb', Date.now());
 function backup() { dl(bkName(), backupTxt(), 'application/json'); markBk(); toast('Copia guardada en Descargas'); }
@@ -1000,7 +1030,8 @@ function tabTi() {
   const sw = L => `<div class="gc">${L.map(([k, n, d]) => `<div class="row"><div><b>${n}</b><small>${d}</small></div><label class="sw"><input type="checkbox" data-shop="${k}" ${P.shops[k] ? 'checked' : ''} aria-label="${n}"><span></span></label></div>`).join('')}</div>`;
   $('#mc').innerHTML = set('Tiendas de discos nuevos', 'Cada enlace abre la búsqueda del disco en esa tienda. No son ofertas ni precios: compruébalo allí.', sw(SHOPS.filter(x => x[4] === 'n')))
     + set('Segunda mano', '', sw(SHOPS.filter(x => x[4] === 'u')))
-    + set('Precio', 'Solo Discogs deja consultar precios. El resto de tiendas no lo permite: ábrelas para ver precio y envío.', `<div class="gc">${swP('dgPrice', 'Mostrar el precio de Discogs', 'El más bajo a la venta, sin envío. Con la edición elegida sale en euros; sin edición, cuántas copias hay entre todas.')}</div>`)
+    + set('Precio de Discogs', 'Solo Discogs deja consultar precios; el resto de tiendas no lo permite. Sin envío.', `<div class="gc">${swP('dgPrice', 'Mostrar el precio de Discogs', 'Cuántas copias hay a la venta y desde cuánto.')}</div>
+      <div class="fld" style="margin-top:14px"><span>Token de Discogs (opcional)</span><input id="dgt" value="${esc(P.dgToken || '')}" placeholder="Pega aquí tu token" autocomplete="off" autocapitalize="off" spellcheck="false"><small>${P.dgToken ? '<b>Token guardado.</b> ' : ''}Con él: precio en euros y búsqueda por nombre de los discos que MusicBrainz no enlaza con Discogs. Es gratis: crea una cuenta en Discogs, entra en <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener">Ajustes → Desarrolladores</a>, pulsa «Generar nuevo token» y pégalo aquí. Se guarda solo en este navegador y no va en las copias.</small></div>`)
     + set('Búsqueda', '', `<div class="gc">${swP('shopFmt', 'Incluir el formato', 'Añade «vinilo», «cd» o «cassette» a la búsqueda para no ver otras ediciones.')}</div>`);
 }
 function tabDatos() {
@@ -1031,7 +1062,8 @@ function tabAv() {
   })();
 }
 const CHANGES = [
-  [VER, ['La web de compra que añades vale para todos los discos del artista (también los unidos), y se ve al momento en todos', 'Precio de Discogs: si el disco no tiene el enlace, se busca en sus ediciones de MusicBrainz; el registro de actividad dice qué encontró en cada disco']],
+  [VER, ['MusicBrainz: las fichas ya consultadas se guardan 14 días (menos esperas y menos «saturado»), y cuando se satura la app va más despacio y reintenta', 'Discogs: token opcional en Ajustes → Tiendas para ver el precio en euros y buscar por nombre los discos que MusicBrainz no enlaza; sin token, copias a la venta y precio en dólares']],
+  ['2026-12-03-10', ['La web de compra que añades vale para todos los discos del artista (también los unidos), y se ve al momento en todos', 'Precio de Discogs: si el disco no tiene el enlace, se busca en sus ediciones de MusicBrainz; el registro de actividad dice qué encontró en cada disco']],
   ['2026-12-03-9', ['Carátula propia: desde la ficha de cualquier disco o al añadirlo a mano, con foto o desde la galería', 'Webs oficiales del artista arriba de las tiendas: web oficial, Bandcamp y tienda oficial según MusicBrainz, y la tienda de esa edición si la tiene', 'Puedes añadir tú la web de compra de un artista; vale para todos sus discos y entra en la copia', 'Discogs sale atenuado cuando nadie vende el disco']],
   ['2026-12-03-8', ['Tiendas en lista, una por fila, en vez de globos', 'Precio de Discogs en su fila: el más bajo a la venta (sin envío) y cuántas copias hay; tocando, sus ofertas ordenadas por precio', 'Quitada Casa del Libro (no vende música)', 'La lista de discos sin género solo cuenta los que tienes, no los deseados']],
   ['2026-12-03-7', ['Ajustes → Colección → Géneros enseña qué discos no tienen género; tocando uno se abre su ficha para ponérselo']],
@@ -1145,6 +1177,7 @@ document.addEventListener('change', e => {
   if (t.id === 'gen') { st.gen = t.value; vCol(); }
   if (t.dataset.psw) { setP({ [t.dataset.psw]: t.checked }); toast('Guardado'); }
   if (t.dataset.shop) { P.shops[t.dataset.shop] = t.checked; setP({}); toast('Guardado'); }
+  if (t.id === 'dgt') { const v = t.value.trim().replace(/^Discogs token=/i, ''); setP({ dgToken: v }); for (const k in DGC) delete DGC[k]; ls.set('mz_dgc2', DGC); discos.forEach(d => { if (d.dg && !d.dg.rel && !d.dg.master) delete d.dg; }); save(); tabTi(); toast(v ? 'Token guardado' : 'Token quitado'); }
   if (t.id === 'bi' && t.files[0]) importFile(t.files[0]);
   if (t.id === 'ph' && t.files[0]) scanPhoto(t.files[0]);
 });

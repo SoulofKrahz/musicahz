@@ -1,6 +1,6 @@
 // Musicahz — service worker (como Noticiahz). Si cambias iconos o manifest, sube el número de V.
 // La app abre al instante con la copia guardada y funciona sin conexión; buscar discos y las portadas necesitan red.
-const V = 'mz-2026-12-03-10', FONTS = 'mz-fonts', COVERS = 'mz-covers';
+const V = 'mz-2026-12-04-0', FONTS = 'mz-fonts', COVERS = 'mz-covers';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
