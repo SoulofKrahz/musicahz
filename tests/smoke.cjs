@@ -39,7 +39,7 @@ async function run(browser, label, viewport, mobile) {
   console.log(`\n== ${label}`);
   const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block', locale: 'es-ES' });
   const p = await ctx.newPage(), errs = [];
-  p.on('pageerror', e => errs.push(e.message));
+  p.on('pageerror', e => errs.push(e.stack || e.message));
   await p.route('**/*', r => {
     const u = r.request().url();
     if (u.startsWith(BASE)) {
@@ -142,6 +142,29 @@ async function run(browser, label, viewport, mobile) {
   await p.goto(BASE + '#anadir'); await p.click('#man'); await p.fill('#mt', 'Disco raro'); await p.fill('#ma', 'Grupo local'); await p.click('#mes [data-v=deseo]'); await p.click('#mf .btn.full');
   await p.click('#buy summary'); await p.waitForSelector('#buy[open] .shop');
   ok(await p.locator('#buy .shop').count() === 9, 'añadir a mano como deseado, con Bandcamp activado');
+  await p.keyboard.press('Escape');
+
+  // Unir artistas (Ajustes → Colección) y separar con deshacer
+  await p.click(mobile ? '#st2' : '#st'); await p.click('[data-tab=co]'); await p.click('#mrg');
+  await p.waitForSelector('.mlist'); await p.locator('.mlist input').nth(0).check(); await p.locator('.mlist input').nth(1).check();
+  await p.fill('#mn', 'Kase.O'); await p.click('#mok');
+  await p.waitForSelector('[data-gsep="Kase.O"]');
+  ok(await p.evaluate(() => document.querySelector('#md.show') !== null), 'unir artistas desde Ajustes sin cerrar Ajustes');
+  ok(await p.locator('[data-gsep="Kase.O"]').count() === 1, 'artistas unidos aparecen en Ajustes → Colección');
+  await p.click('[data-gsep="Kase.O"]'); await p.waitForSelector('[data-gsep]', { state: 'detached' }); ok(true, 'separar artistas');
+  await p.click('#undo button'); await p.waitForSelector('[data-gsep="Kase.O"]'); ok(true, 'deshacer separar');
+  await p.keyboard.press('Escape');
+  await p.goto(BASE + '#deseados'); await p.click('.wl summary'); await p.click('.wl details[open] [data-open]');
+  await p.waitForSelector('.ag .tag'); ok((await p.locator('.ag .tag').innerText()).includes('Kase.O'), 'la ficha indica el grupo del artista');
+  await p.keyboard.press('Escape');
+  // Género con desplegable (y aplicar a los demás discos del artista) y etiquetas con botones
+  await p.goto(BASE + '#coleccion'); await p.locator('#res [data-open]').first().click();
+  await p.selectOption('#gsel', 'Rap español');
+  if (await p.locator('#askok').count()) await p.click('#askok');
+  ok((await p.locator('#gsel').inputValue()) === 'Rap español', 'género con desplegable');
+  await p.click('#tgd summary'); await p.fill('#tgn', 'firmado en concierto'); await p.click('#tgb');
+  ok((await p.locator('#tgs').innerText()).includes('#firmado en concierto'), 'crear etiqueta desde el desplegable');
+  await p.click('#tgc [data-tg="firmado en concierto"]'); ok(!(await p.locator('#tgs').innerText()).includes('firmado en concierto'), 'quitar etiqueta tocándola');
   await p.keyboard.press('Escape');
 
   // Aviso de versión nueva
